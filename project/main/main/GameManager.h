@@ -17,6 +17,7 @@ using std::unordered_map;
 class GameManager
 {
 private: 
+
 	queue<Events> eventQueue;
 
 	int score = 0, lines = 0;
@@ -33,6 +34,7 @@ private:
 	AugmentManager am;
 	GameContext ctx;
 
+	void updateBoard(Inputs input, Block& currentBlock, int& tick);
 	void processEvents(Block& currentBlock);
 	void setupAugmentCallbacks();
 	void consumeCoolingForNewPiece();

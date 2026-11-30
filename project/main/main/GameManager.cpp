@@ -13,7 +13,7 @@ GameManager::GameManager() :
 }
 
 void GameManager::setupAugmentCallbacks() {
-	ctx.onFillerCellPlaced = [this](int, int, Cell*) {
+	ctx.onFillerCellPlaced = [this](int, int, const CellPtr&) {
 		dm.showCells(bm.getCellList());
 		Sleep(250);
 	};
@@ -119,6 +119,7 @@ void GameManager::run() {
 	init();
 	dm.showLogo();
 	while (true) {
+		bm.Resume();
 		bm.resetBlocks();
 		score = 0;
 		lines = 0;
@@ -148,83 +149,93 @@ void GameManager::run() {
 		dm.showBlock(currentBlock);
 
 		while (true) {
-			bool isPlaced = false;
-
-			// 1. 입력 이벤트를 eventQueue에 수집
-			Inputs input = im.processInput(bm, currentBlock, eventQueue);
+			const Inputs input = im.checkInput();
 			if (input == Inputs::QUIT) {
 				return;
 			}
-			if (input == Inputs::DOWN) {
-				tick = 0;
+			if (!bm.isPaused()) {
+				updateBoard(input, currentBlock, tick);
 			}
-			if (input == Inputs::HOLD) {
-				const BlockType heldShape = currentBlock.getType();
-				const int heldBlockId = currentBlock.getBlockid();
-				const bool firstHold = bm.getHeldBlock().getBlockid() == 0;
-				if (bm.holdBlock(currentBlock)) {
-					tick = 0;
-					// 홀드 증강 실행 (낙하 중 블록을 잠시 보드에서 제외해 공극 판정 왜곡 방지)
-					bm.removeBlock(currentBlock);
-					ctx.dirtyVoidColumns.fill(true);
-					ctx.event = AugmentEventData{};
-					ctx.event.blockType = heldShape;
-					ctx.event.blockId = heldBlockId;
-					ctx.event.turnId = turnId;
-					am.checkEvent(Events::ON_HOLD, ctx);
-					bm.appendBlock(currentBlock);
-
-					if (firstHold) {
-						heldPieceCooled = currentPieceCooled;
-						consumeCoolingForNewPiece();
-					}
-					else {
-						std::swap(currentPieceCooled, heldPieceCooled);
-					}
-					
-					bm.calculateGhostBlock(currentBlock);
-					dm.showCells(bm.getCellList());
-					dm.showGhost(bm.getGhostBlock());
-					dm.showBlock(currentBlock);
-
-					dm.showHold(bm.getHeldBlock());
-					dm.showNext(bm.getNextBlock());
-					dm.showCells(bm.getCellList());
-					dm.showHUD(current_stage, score, lines);
-
-				}
-			}
-			if (input == Inputs::DROP) {
-				isPlaced = true;
-			}
-
-			if (!isPlaced) {
-				tick++;
-				int fallInterval = 20;
-				if (currentPieceCooled && ctx.cooledSpeedMultiplier > 0.0f) {
-					fallInterval = (std::max)(1, static_cast<int>(std::lround(20.0f / ctx.cooledSpeedMultiplier)));
-				}
-				if (tick >= fallInterval) {
-					tick = 0;
-					if (bm.moveDown(currentBlock)) {
-						eventQueue.push(Events::ON_MOVE_BLOCK);
-					}
-					else {
-						eventQueue.push(Events::ON_PLACE);
-					}
-				}
-			}
-
-			processEvents(currentBlock);
-
 			Sleep(30);
 		}
 	}
 }
 
+void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
+	// 재개 시 이전 이벤트를 먼저 마무리한다.
+	if (!eventQueue.empty()) {
+		processEvents(currentBlock);
+		if (bm.isPaused()) {
+			return;
+		}
+	}
+
+	im.processInput(input, bm, currentBlock, eventQueue);
+	if (input == Inputs::DOWN) {
+		tick = 0;
+	}
+	if (input == Inputs::HOLD) {
+		const BlockType heldShape = currentBlock.getType();
+		const int heldBlockId = currentBlock.getBlockid();
+		const bool firstHold = bm.getHeldBlock().getBlockid() == 0;
+		if (bm.holdBlock(currentBlock)) {
+			tick = 0;
+			// 홀드 증강 실행 (낙하 중 블록을 잠시 보드에서 제외해 공극 판정 왜곡 방지)
+			bm.removeBlock(currentBlock);
+			ctx.dirtyVoidColumns.fill(true);
+			ctx.event = AugmentEventData{};
+			ctx.event.blockType = heldShape;
+			ctx.event.blockId = heldBlockId;
+			ctx.event.turnId = turnId;
+			am.checkEvent(Events::ON_HOLD, ctx);
+			bm.appendBlock(currentBlock);
+
+			if (firstHold) {
+				heldPieceCooled = currentPieceCooled;
+				consumeCoolingForNewPiece();
+			}
+			else {
+				std::swap(currentPieceCooled, heldPieceCooled);
+			}
+
+			bm.calculateGhostBlock(currentBlock);
+			dm.showCells(bm.getCellList());
+			dm.showGhost(bm.getGhostBlock());
+			dm.showBlock(currentBlock);
+
+			dm.showHold(bm.getHeldBlock());
+			dm.showNext(bm.getNextBlock());
+			dm.showCells(bm.getCellList());
+			dm.showHUD(current_stage, score, lines);
+		}
+	}
+	if (bm.isPaused()) {
+		return;
+	}
+
+	if (input != Inputs::DROP) {
+		tick++;
+		int fallInterval = 20;
+		if (currentPieceCooled && ctx.cooledSpeedMultiplier > 0.0f) {
+			fallInterval = (std::max)(1, static_cast<int>(std::lround(20.0f / ctx.cooledSpeedMultiplier)));
+		}
+		if (tick >= fallInterval) {
+			tick = 0;
+			if (bm.moveDown(currentBlock)) {
+				eventQueue.push(Events::ON_MOVE_BLOCK);
+			}
+			else {
+				eventQueue.push(Events::ON_PLACE);
+			}
+		}
+	}
+
+	processEvents(currentBlock);
+}
+
 // queue에 있는 이벤트들 순차 핸들링
 void GameManager::processEvents(Block& currentBlock) {
-	while (!eventQueue.empty()) {
+	while (!eventQueue.empty() && !bm.isPaused()) {
 		Events e = eventQueue.front();
 		eventQueue.pop();
 

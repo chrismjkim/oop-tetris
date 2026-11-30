@@ -141,9 +141,12 @@
     <ClInclude Include="Block.h" />
     <ClInclude Include="BlockManager.h" />
     <ClInclude Include="BlockType.h" />
+    <ClInclude Include="BoardManager.h" />
     <ClInclude Include="Cell.h" />
     <ClInclude Include="CellType.h" />
     <ClInclude Include="Colors.h" />
+    <ClInclude Include="CutScene.h" />
+    <ClInclude Include="CutSceneArt.h" />
     <ClInclude Include="EffectCompressGiantBlock.h" />
     <ClInclude Include="EffectDowngradeAdjacentReinforced.h" />
     <ClInclude Include="EffectFillVoid.h" />
@@ -174,6 +177,7 @@
     <ClCompile Include="AugmentManager.cpp" />
     <ClCompile Include="Block.cpp" />
     <ClCompile Include="BlockManager.cpp" />
+    <ClCompile Include="BoardManager.cpp" />
     <ClCompile Include="Cell.cpp" />
     <ClCompile Include="Events.h" />
     <ClCompile Include="GameManager.cpp" />

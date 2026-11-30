@@ -117,9 +117,6 @@
     <ClInclude Include="KeyCode.h">
       <Filter>헤더 파일\Constants</Filter>
     </ClInclude>
-    <ClInclude Include="SevenBag.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="GameContext.h">
       <Filter>헤더 파일\Augments</Filter>
     </ClInclude>
@@ -143,6 +140,18 @@
     </ClInclude>
     <ClInclude Include="EffectSlowFallSpeed.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="SevenBag.h">
+      <Filter>헤더 파일\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="BoardManager.h">
+      <Filter>헤더 파일\Managers</Filter>
+    </ClInclude>
+    <ClInclude Include="CutScene.h">
+      <Filter>헤더 파일\Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="CutSceneArt.h">
+      <Filter>헤더 파일\Constants</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -190,6 +199,9 @@
     </ClCompile>
     <ClCompile Include="SevenBag.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="BoardManager.cpp">
+      <Filter>소스 파일\Managers</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -33,7 +33,7 @@ public:
 		std::vector<std::pair<int, int>> candidates;
 		for (int r = 0; r < H; ++r) {
 			for (int c = 0; c < W; ++c) {
-				Cell* cur = cells[r][c];
+				const auto& cur = cells[r][c];
 				if (cur == nullptr || cur->getBlockId() != placedBlockId) {
 					continue;
 				}
@@ -43,7 +43,7 @@ public:
 					if (nr < 0 || nr >= H || nc < 0 || nc >= W) {
 						continue;
 					}
-					Cell* neighbor = cells[nr][nc];
+					const auto& neighbor = cells[nr][nc];
 					if (neighbor != nullptr &&
 						neighbor->getBlockId() != placedBlockId &&
 						neighbor->getType() == CellState::REINFORCED) {

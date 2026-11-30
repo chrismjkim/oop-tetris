@@ -26,16 +26,6 @@ private:
 		}
 	}
 
-	static void releaseBlockCells(Block& block) {
-		for (auto& row : block.getCells()) {
-			for (Cell*& cell : row) {
-				delete cell;
-				cell = nullptr;
-			}
-		}
-		block = Block{};
-	}
-
 public:
 	bool execute(GameContext& ctx) override {
 		if (ctx.emergencyCompressionUsed) {
@@ -60,7 +50,6 @@ public:
 			return true;
 		}
 
-		releaseBlockCells(compressed);
 		return false;
 	}
 

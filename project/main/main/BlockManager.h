@@ -17,7 +17,8 @@ private:
 	static inline constexpr int ROW = Util::MAXBOARDROW;
 	static inline constexpr int COL = Util::MAXBOARDCOL;
 	int blocks = 0;
-	array<array<Cell*, COL>, ROW> cellList;
+	array<array<CellPtr, COL>, ROW> cellList{};
+	bool paused = false;
 	SevenBag sevenBag = SevenBag();
 	Block emptyBlock = Block();
 	Block heldBlock;
@@ -28,19 +29,22 @@ private:
 	bool moveBlock(Block& currentBlock, int dr, int dc);
 	
 public:
-	BlockManager();
-	~BlockManager();
+	BlockManager() = default;
 	BlockManager(const BlockManager&) = delete;
 	BlockManager& operator=(const BlockManager&) = delete;
+	void Pause();
+	void Resume();
+	bool isPaused() const;
 	void resetBlocks();
+	void resetOffBoardBlocks();
 	bool canPlace(Block& block) const;
 	Block make_new_block();
 	void appendBlock(Block& block);
 	void removeBlock(Block& block);
 	void calculateGhostBlock(Block& block);
 
-	const array<array<Cell*, BlockManager::COL>, BlockManager::ROW>& getCellList() const;
-	void setCell(int r, int c, Cell* cell);
+	const array<array<CellPtr, COL>, ROW>& getCellList() const;
+	void setCell(int r, int c, const CellPtr& cell);
 	bool isInside(const int row, const int col, const int i, const int j) const;
 	bool moveDown(Block& currentBlock);
 	bool moveLeft(Block& currentBlock);

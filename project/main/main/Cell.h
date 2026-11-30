@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <memory>
 #include "CellType.h"
 
 class Cell
@@ -17,4 +18,6 @@ public:
 	int getColor();
 
 };
+
+using CellPtr = std::shared_ptr<Cell>;
 

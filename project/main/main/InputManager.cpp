@@ -27,9 +27,7 @@ Inputs InputManager::checkInput() {
 	}
 }
 
-Inputs InputManager::processInput(BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue) {
-	Inputs input = checkInput();
-
+void InputManager::processInput(Inputs input, BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue) {
 	switch (input) {
 	case Inputs::LEFT:
 		if (bm.moveLeft(currentBlock)) {
@@ -60,13 +58,9 @@ Inputs InputManager::processInput(BlockManager& bm, Block& currentBlock, std::qu
 		}
 		break;
 	case Inputs::HOLD:
-		// 첫 홀드에 필요한 스테이지별 생성 확률은 GameManager에서 전달한다.
-		return input;
 	case Inputs::QUIT:
 	case Inputs::NONE:
 	default:
 		break;
 	}
-
-	return input;
 }

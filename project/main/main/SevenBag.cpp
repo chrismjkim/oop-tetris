@@ -9,19 +9,9 @@ SevenBag::SevenBag() {
 	tryRefill();
 }
 
-SevenBag::~SevenBag() {
-	clearBag();
-}
-
 void SevenBag::clearBag() {
 	while (count > 0) {
-		Block& block = bag[--count];
-		for (const auto& row : block.getCells()) {
-			for (Cell* cell : row) {
-				delete cell;
-			}
-		}
-		block = Block{};
+		bag[--count] = Block{};
 	}
 }
 

@@ -10,6 +10,9 @@
 #include "StageManager.h"
 #include "Util.h"
 
+using std::array;
+using std::vector;
+
 struct AugmentEventData
 {
 	BlockType blockType = BlockType::I;
@@ -32,7 +35,7 @@ struct AugmentEventData
 	// 2인 협동 줄 가져오기 반입 판정용 (반입 가공)
 	int importedRowCount = 0;
 	bool canContinuePlay = true;
-	std::vector<int> importedRowIndices;
+	vector<int> importedRowIndices;
 
 	// 비상 압축 (거대 블록 생성 실패 복구)용
 	bool hasGiantReinforcedCell = false;
@@ -54,8 +57,8 @@ struct GameContext
 	float scoreMultiplier = 1.0f;
 
 	// 공극 플래그 상태 (기술_문서.txt 공극 플래그 관리)
-	std::array<std::array<bool, Util::MAXBOARDCOL>, Util::MAXBOARDROW> isVoid{};
-	std::array<bool, Util::MAXBOARDCOL> dirtyVoidColumns{};
+	array<array<bool, Util::MAXBOARDCOL>, Util::MAXBOARDROW> isVoid{};
+	array<bool, Util::MAXBOARDCOL> dirtyVoidColumns{};
 
 	// 충전재 관련 상태
 	int fillerBonusCount = 0;
@@ -82,7 +85,7 @@ struct GameContext
 	AugmentEventData event{};
 
 	// 연출/게임 루프 연동 콜백 (미설정 시 보드 상태만 즉시 반영)
-	std::function<void(int r, int c, Cell* cell)> onFillerCellPlaced;
+	std::function<void(int r, int c, const CellPtr& cell)> onFillerCellPlaced;
 	std::function<void()> onFillerLineClearDelay;
 	std::function<int()> onFillerLineClear;
 	std::function<void(Events)> onDispatchChainedEvent;

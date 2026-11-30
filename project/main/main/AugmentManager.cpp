@@ -1,4 +1,4 @@
-#include "AugmentManager.h"
+﻿#include "AugmentManager.h"
 
 #include <algorithm>
 #include <utility>

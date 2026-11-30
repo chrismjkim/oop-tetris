@@ -18,7 +18,9 @@ Block::Block(BlockType type, int blockid) : type(type), blockid(blockid) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++)
 			{
-				cells[i][j] = arr[i][j] ? new Cell(blockid, color) : nullptr; 
+				if (arr[i][j]) {
+					cells[i][j] = std::make_shared<Cell>(blockid, color);
+				}
 			}
 		}
 	}
@@ -27,11 +29,11 @@ Block::Block(BlockType type, int blockid) : type(type), blockid(blockid) {
 
 
 
-array<array<Cell*, 4>, 4>& Block::getCells() {
+array<array<CellPtr, 4>, 4>& Block::getCells() {
 	return cells;
 }
 
-const array<array<Cell*, 4>, 4>& Block::getCells() const {
+const array<array<CellPtr, 4>, 4>& Block::getCells() const {
 	return cells;
 }
 
@@ -67,9 +69,9 @@ BlockType Block::getType() const {
 }
 
 
-array<array<Cell*, 4>, 4> Block::rotate90(const array<array<Cell*, 4>, 4>& src) const {
+array<array<CellPtr, 4>, 4> Block::rotate90(const array<array<CellPtr, 4>, 4>& src) const {
 	if (type == BlockType::T) {
-		array<array<Cell*, 4>, 4> res{};
+		array<array<CellPtr, 4>, 4> res{};
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 3; j++) {
 				res[j][2 - i] = src[i][j];
@@ -78,7 +80,7 @@ array<array<Cell*, 4>, 4> Block::rotate90(const array<array<Cell*, 4>, 4>& src) 
 		return res;
 	}
 
-	array<array<Cell*, 4>, 4> temp{};
+	array<array<CellPtr, 4>, 4> temp{};
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			temp[j][3 - i] = src[i][j];
@@ -95,7 +97,7 @@ array<array<Cell*, 4>, 4> Block::rotate90(const array<array<Cell*, 4>, 4>& src) 
 		}
 	}
 
-	array<array<Cell*, 4>, 4> res{};
+	array<array<CellPtr, 4>, 4> res{};
 	for (int i = minR; i < 4; i++) {
 		for (int j = minC; j < 4; j++) {
 			res[i - minR][j - minC] = temp[i][j];

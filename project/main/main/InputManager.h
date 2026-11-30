@@ -12,6 +12,6 @@ class InputManager
 public:
 	InputManager();
 	Inputs checkInput();
-	Inputs processInput(BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue);
+	void processInput(Inputs input, BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue);
 };
 

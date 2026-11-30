@@ -282,7 +282,7 @@ void DisplayManager::showNextBlockContainer(BlockType type, int level) {
 void DisplayManager::eraseBlock(Block& block) {
 	int r = block.getRow();
 	int c = block.getCol();	
-	auto cells = block.getCells();
+	const auto& cells = block.getCells();
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (i + r < Util::MAXBOARDROW && j + c < Util::MAXBOARDCOL) {
@@ -298,7 +298,7 @@ void DisplayManager::eraseBlock(Block& block) {
 void DisplayManager::showBlock(Block& block) {
 	int r = block.getRow();
 	int c = block.getCol();
-	auto cells = block.getCells();
+	const auto& cells = block.getCells();
 
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
@@ -310,11 +310,11 @@ void DisplayManager::showBlock(Block& block) {
 	}
 }
 
-void DisplayManager::showCells(array<array<Cell*,Util::MAXBOARDCOL>, Util::MAXBOARDROW> cellList) {
+void DisplayManager::showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Util::MAXBOARDROW>& cellList) {
 
 	for (int r = 0; r < Util::MAXBOARDROW; r++) {
 		for (int c = 0; c < Util::MAXBOARDCOL; c++) {
-			auto cell = cellList[r][c];
+			const auto& cell = cellList[r][c];
 			if (cell != nullptr) {
 				gotoxyFromRC(r, c); 
 

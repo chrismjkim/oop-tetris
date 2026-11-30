@@ -17,8 +17,8 @@ private:
 	BlockType type = BlockType::I;
 	int blockid = 0;
 	int row = spawnRow, col = spawnCol;
-	array<array<Cell*, 4>, 4> cells = {};
-	array<array<Cell*, 4>, 4> spawnCells = {};
+	array<array<CellPtr, 4>, 4> cells = {};
+	array<array<CellPtr, 4>, 4> spawnCells = {};
 
 
 	static inline const std::unordered_map<BlockType, array<array<int, 4>, 4>> BLOCKMAP = {
@@ -77,9 +77,9 @@ public:
 	int getBlockid() const;
 	
 
-	array<array<Cell*, 4>, 4>& getCells();
-	const array<array<Cell*, 4>, 4>& getCells() const;
-	array<array<Cell*, 4>, 4> rotate90(const array<array<Cell*, 4>, 4>& src) const;
+	array<array<CellPtr, 4>, 4>& getCells();
+	const array<array<CellPtr, 4>, 4>& getCells() const;
+	array<array<CellPtr, 4>, 4> rotate90(const array<array<CellPtr, 4>, 4>& src) const;
 
 
 };

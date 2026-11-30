@@ -94,7 +94,7 @@ public:
 		}
 
 		for (const auto& [r, c] : selected) {
-			Cell* cell = new Cell(CellState::NORMAL, 0, ctx.event.fillerColor);
+			auto cell = std::make_shared<Cell>(CellState::NORMAL, 0, ctx.event.fillerColor);
 			ctx.bm.setCell(r, c, cell);
 			ctx.dirtyVoidColumns[c] = true;
 			if (ctx.onFillerCellPlaced) {

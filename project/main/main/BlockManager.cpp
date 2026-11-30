@@ -10,22 +10,24 @@
 using std::cout;
 using std::endl;
 
-static void releaseOffBoardCells(Block& block) {
-	for (const auto& row : block.getCells()) {
-		for (Cell* cell : row) {
-			delete cell;
-		}
-	}
-	block = Block{};
+void BlockManager::Pause() {
+	paused = true;
 }
 
-BlockManager::BlockManager() : cellList{} {
-
+void BlockManager::Resume() {
+	paused = false;
 }
 
-BlockManager::~BlockManager() {
-	releaseOffBoardCells(heldBlock);
-	releaseOffBoardCells(pendingSpawn);
+bool BlockManager::isPaused() const {
+	return paused;
+}
+
+void BlockManager::resetOffBoardBlocks() {
+	heldBlock = Block{};
+	ghostBlock = Block{};
+	pendingSpawn = Block{};
+	holdLockedBlockId = 0;
+	sevenBag.clearNextFirstReservation();
 }
 
 bool BlockManager::isInside(const int row, const int col, const int i, const int j) const {
@@ -35,10 +37,7 @@ bool BlockManager::isInside(const int row, const int col, const int i, const int
 
 void BlockManager::resetBlocks() {
 	cellList = {};
-	releaseOffBoardCells(heldBlock);
-	releaseOffBoardCells(pendingSpawn);
-	holdLockedBlockId = 0;
-	sevenBag.clearNextFirstReservation();
+	resetOffBoardBlocks();
 }
 
 int BlockManager::clearFullLines() {
@@ -57,13 +56,8 @@ int BlockManager::clearFullLines() {
 		if (isFull) {
 			clearedLines++;
 
-			for (int c = 0; c < COL; c++) {
-				delete cellList[r][c];
-				cellList[r][c] = nullptr;
-			}
-
 			for (int k = r; k > 0; k--) {
-				cellList[k] = cellList[k - 1];
+				cellList[k] = std::move(cellList[k - 1]);
 			}
 
 			cellList[0].fill(nullptr);
@@ -75,11 +69,11 @@ int BlockManager::clearFullLines() {
 	return clearedLines; // 지워진 줄 수 반환 (점수 계산용)
 }
 
-const array<array<Cell*, BlockManager::COL>, BlockManager::ROW>& BlockManager::getCellList() const  {
+const array<array<CellPtr, BlockManager::COL>, BlockManager::ROW>& BlockManager::getCellList() const {
 	return cellList;
 }
 
-void BlockManager::setCell(int r, int c, Cell* cell) {
+void BlockManager::setCell(int r, int c, const CellPtr& cell) {
 	if (isInside(r, c, 0, 0)) cellList[r][c] = cell;
 }
 
@@ -105,7 +99,7 @@ Block BlockManager::make_new_block() {
 void BlockManager::appendBlock(Block& block) {
 	const int row = block.getRow();
 	const int col = block.getCol();
-	const auto arr = block.getCells();
+	const auto& arr = block.getCells();
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (isInside(row, col, i, j) && arr[i][j] != nullptr)
@@ -227,7 +221,7 @@ void BlockManager::calculateGhostBlock(Block& block) {
 				if (!isInside(nextRow, col, i, j)) {
 					return;
 				}
-				const Cell* occupied = cellList[nextRow + i][col + j];
+				const auto& occupied = cellList[nextRow + i][col + j];
 				if (occupied != nullptr && occupied->getBlockId() != block.getBlockid()) {
 					return;
 				}

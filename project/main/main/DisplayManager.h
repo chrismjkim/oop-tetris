@@ -41,7 +41,7 @@ public:
 	void resetab_xy();
 	void showNextBlockContainer(BlockType type, int level);
 	void eraseBlock(Block& block);
-	void showCells(array<array<Cell*, Util::MAXBOARDCOL>, Util::MAXBOARDROW> cellList);
+	void showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Util::MAXBOARDROW>& cellList);
 	void drawCell(int color);
 	void drawCell(Colors color);
 };

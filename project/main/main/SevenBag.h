@@ -17,7 +17,6 @@ private:
 
 public:
 	SevenBag();
-	~SevenBag();
 	SevenBag(const SevenBag&) = delete;
 	// 복사 대입 생성자 방지
 	SevenBag& operator=(const SevenBag&) = delete;
