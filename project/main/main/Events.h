@@ -13,4 +13,10 @@ enum class Events
 	ON_CHANGE_CELL_STATE,
 	ON_CELL_ADD,
 	ON_CELL_REMOVE,
+	ON_ACQUIRE,           // 증강 획득 시 1회 발동 (즉시/지속 효과용)
+	ON_HOLD,              // 블록 홀드 성공 시
+	ON_BLOCK_DESTROYED,   // 줄 제거로 조각의 마지막 칸이 사라져 완전 파괴될 때
+	ON_THIEF_CANCELLED,   // 예고된 절도가 취소될 때
+	ON_SPAWN_FAILED,      // 블록 생성 위치가 기존 블록과 겹쳐 생성에 실패할 때
+	ON_LINES_IMPORTED,    // 2인 협동에서 상대 줄이 보드에 반입된 직후 (도둑 판정 전)
 };

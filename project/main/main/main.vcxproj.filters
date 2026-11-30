@@ -87,7 +87,25 @@
     <ClInclude Include="Augment.h">
       <Filter>헤더 파일\Augments</Filter>
     </ClInclude>
+    <ClInclude Include="AugmentGenerator.h">
+      <Filter>헤더 파일\Augments</Filter>
+    </ClInclude>
+    <ClInclude Include="StageGimmick.h">
+      <Filter>헤더 파일\Augments</Filter>
+    </ClInclude>
     <ClInclude Include="ITrigger.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="TrgOnEvent.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="TrgOnAcquire.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="TrgOnBlockAction.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="TrgOnStageGimmick.h">
       <Filter>헤더 파일\Augments\Triggers</Filter>
     </ClInclude>
     <ClInclude Include="resource.h">
@@ -101,6 +119,30 @@
     </ClInclude>
     <ClInclude Include="SevenBag.h">
       <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="GameContext.h">
+      <Filter>헤더 파일\Augments</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectCompressGiantBlock.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectDowngradeAdjacentReinforced.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectFillVoid.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectIncreaseFillerCount.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectModifyRate.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectReserveNextBagShape.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectSlowFallSpeed.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -136,6 +178,9 @@
     </ClCompile>
     <ClCompile Include="Inputs.h">
       <Filter>헤더 파일\Constants</Filter>
+    </ClCompile>
+    <ClCompile Include="AugmentGenerator.cpp">
+      <Filter>소스 파일\Augments</Filter>
     </ClCompile>
     <ClCompile Include="AugmentManager.cpp">
       <Filter>소스 파일\Managers</Filter>

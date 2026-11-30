@@ -2,15 +2,16 @@
 #include "Events.h"
 #include <string>
 
-using namespace std;
+struct GameContext;
+
+using std::string;
 
 class IEffect
 {
-private:
-
 public:
 	virtual ~IEffect() = default;
-	virtual bool execute() = 0;
+	virtual bool execute(GameContext& ctx) = 0;
 	virtual string getEffectDesc() const = 0;
-
+	virtual string getEffectKey() const = 0;
+	virtual bool isFillerEffect() const { return false; }
 };

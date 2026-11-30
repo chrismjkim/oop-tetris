@@ -38,6 +38,7 @@ void BlockManager::resetBlocks() {
 	releaseOffBoardCells(heldBlock);
 	releaseOffBoardCells(pendingSpawn);
 	holdLockedBlockId = 0;
+	sevenBag.clearNextFirstReservation();
 }
 
 int BlockManager::clearFullLines() {
@@ -76,6 +77,10 @@ int BlockManager::clearFullLines() {
 
 const array<array<Cell*, BlockManager::COL>, BlockManager::ROW>& BlockManager::getCellList() const  {
 	return cellList;
+}
+
+void BlockManager::setCell(int r, int c, Cell* cell) {
+	if (isInside(r, c, 0, 0)) cellList[r][c] = cell;
 }
 
 Block BlockManager::make_new_block() {
