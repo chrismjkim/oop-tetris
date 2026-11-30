@@ -58,10 +58,41 @@ void SevenBag::shuffleBag() {
 	}
 }
 
+bool SevenBag::reserveNextFirst(BlockType type) {
+	if (hasReservation) {
+		return false;
+	}
+	hasReservation = true;
+	reservedFirst = type;
+	return true;
+}
+
+bool SevenBag::hasNextFirstReservation() const {
+	return hasReservation;
+}
+
+BlockType SevenBag::getNextFirstReservation() const {
+	return reservedFirst;
+}
+
+void SevenBag::clearNextFirstReservation() {
+	hasReservation = false;
+}
+
 void SevenBag::tryRefill() {
 	if (count == 0) {
 		restoreBag();
 		shuffleBag();
+		if (hasReservation) {
+			// pop()은 bag[count - 1]부터 꺼내므로 예약된 형태를 맨 끝 인덱스에 배치한다.
+			for (int i = 0; i < count; ++i) {
+				if (bag[i].getType() == reservedFirst) {
+					swap(bag[i], bag[count - 1]);
+					break;
+				}
+			}
+			hasReservation = false;
+		}
 	}
 }
 

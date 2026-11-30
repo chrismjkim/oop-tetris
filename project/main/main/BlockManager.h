@@ -40,6 +40,7 @@ public:
 	void calculateGhostBlock(Block& block);
 
 	const array<array<Cell*, BlockManager::COL>, BlockManager::ROW>& getCellList() const;
+	void setCell(int r, int c, Cell* cell);
 	bool isInside(const int row, const int col, const int i, const int j) const;
 	bool moveDown(Block& currentBlock);
 	bool moveLeft(Block& currentBlock);
@@ -51,5 +52,7 @@ public:
 	const Block& getNextBlock();
 	const Block& getGhostBlock();
 	int clearFullLines();
+	SevenBag& getSevenBag() { return sevenBag; }
+	Block& getPendingSpawn() { return pendingSpawn; }
 };
 

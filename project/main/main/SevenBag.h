@@ -10,6 +10,8 @@ private:
 	array<Block, BAG_SIZE> bag;
 	int count = 0;
 	int lastBlockId = 0;
+	bool hasReservation = false;
+	BlockType reservedFirst = BlockType::I;
 	void clearBag();
 	void tryRefill();
 
@@ -21,6 +23,10 @@ public:
 	SevenBag& operator=(const SevenBag&) = delete;
 	void restoreBag();
 	void shuffleBag();
+	bool reserveNextFirst(BlockType type);
+	bool hasNextFirstReservation() const;
+	BlockType getNextFirstReservation() const;
+	void clearNextFirstReservation();
 	const Block& top();
 	Block pop();
 };

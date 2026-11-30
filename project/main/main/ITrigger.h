@@ -2,16 +2,15 @@
 #include <string>
 #include "Events.h"
 
-using namespace std;
+struct GameContext;
+
+using std::string;
 
 class ITrigger
 {
 public:
-	virtual	~ITrigger() = default;
-	virtual bool isTriggered(Events e) = 0;
+	virtual ~ITrigger() = default;
+	virtual bool isTriggered(Events e, const GameContext& ctx) = 0;
 	virtual string getTriggerDesc() const = 0;
-
-private:
-
+	virtual string getTriggerKey() const = 0;
 };
-
