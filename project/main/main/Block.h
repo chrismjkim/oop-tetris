@@ -72,8 +72,8 @@ public:
 	BlockType getType() const;
 	void resetForSpawn();
 	void setPos(const int row, const int col);
-	int getRow();
-	int getCol();
+	int getRow() const;
+	int getCol() const;
 	int getBlockid() const;
 	
 

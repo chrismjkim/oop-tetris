@@ -55,8 +55,9 @@ Inputs InputManager::processInput(BlockManager& bm, Block& currentBlock, std::qu
 		}
 		break;
 	case Inputs::DROP:
-		while (bm.moveDown(currentBlock)) {}
-		eventQueue.push(Events::ON_PLACE);
+		if (bm.dropBlock(currentBlock)) {
+			eventQueue.push(Events::ON_PLACE);
+		}
 		break;
 	case Inputs::HOLD:
 		// 첫 홀드에 필요한 스테이지별 생성 확률은 GameManager에서 전달한다.

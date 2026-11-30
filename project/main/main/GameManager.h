@@ -20,7 +20,7 @@ private:
 	DisplayManager dm;
 	InputManager im;
 	StageManager sm;
-
+	
 	void processEvents(Block& currentBlock);
 
 public:

@@ -49,11 +49,11 @@ void Block::setPos(const int row, const int col) {
 	this->col = col;
 }
 
-int Block::getRow() {
+int Block::getRow() const {
 	return row;
 }
 
-int Block::getCol() {
+int Block::getCol() const {
 	return col;
 }
 

@@ -200,6 +200,42 @@ bool BlockManager::holdBlock(Block& currentBlock) {
 	return true;
 }
 
+bool BlockManager::dropBlock(Block& currentBlock) {
+    const int distance = ghostBlock.getRow() - currentBlock.getRow();
+    return moveBlock(currentBlock, distance, 0);
+}
+
+void BlockManager::calculateGhostBlock(Block& block) {
+	ghostBlock = block;
+	if (block.getBlockid() == 0) {
+		return;
+	}
+
+	const auto& cells = block.getCells();
+	const int col = block.getCol();
+	for (int nextRow = block.getRow() + 1; nextRow < ROW; ++nextRow) {
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				if (cells[i][j] == nullptr) {
+					continue;
+				}
+				if (!isInside(nextRow, col, i, j)) {
+					return;
+				}
+				const Cell* occupied = cellList[nextRow + i][col + j];
+				if (occupied != nullptr && occupied->getBlockId() != block.getBlockid()) {
+					return;
+				}
+			}
+		}
+		ghostBlock.setPos(nextRow, col);
+	}
+}
+
+const Block& BlockManager::getGhostBlock() {
+	return ghostBlock;
+}
+
 const Block& BlockManager::getHeldBlock() const {
 	return heldBlock;
 }

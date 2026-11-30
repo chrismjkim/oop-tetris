@@ -33,6 +33,7 @@ public:
 	void showHUD(int level, int score, int lines);
 	void showHold(const Block& block);
 	void showNext(const Block& block);
+	void showGhost(const Block& block);
 	void showStageArt();
 	void showControls();
 	void showGameStat(const int level, const int score, const int lines);

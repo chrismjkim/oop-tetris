@@ -21,7 +21,9 @@ private:
 	SevenBag sevenBag = SevenBag();
 	Block emptyBlock = Block();
 	Block heldBlock;
+	Block ghostBlock;
 	Block pendingSpawn; // 첫 홀드가 막히면 다음에 등장할 블록을 보관
+	
 	int holdLockedBlockId = 0;
 	bool moveBlock(Block& currentBlock, int dr, int dc);
 	
@@ -35,6 +37,8 @@ public:
 	Block make_new_block();
 	void appendBlock(Block& block);
 	void removeBlock(Block& block);
+	void calculateGhostBlock(Block& block);
+
 	const array<array<Cell*, BlockManager::COL>, BlockManager::ROW>& getCellList() const;
 	bool isInside(const int row, const int col, const int i, const int j) const;
 	bool moveDown(Block& currentBlock);
@@ -42,8 +46,10 @@ public:
 	bool moveRight(Block& currentBlock);
 	bool rotateBlock(Block& currentBlock);
 	bool holdBlock(Block& currentBlock);
+	bool dropBlock(Block& currentBlock);
 	const Block& getHeldBlock() const;
 	const Block& getNextBlock();
+	const Block& getGhostBlock();
 	int clearFullLines();
 };
 

@@ -1,4 +1,5 @@
-﻿#include "DisplayManager.h"
+﻿#include "Colors.h"
+#include "DisplayManager.h"
 #include <string>
 #include <iostream>
 #include <Windows.h>
@@ -185,6 +186,18 @@ void DisplayManager::showNext(const Block& block) {
 			}
 			else {
 				writeConsoleText(L"  ");
+			}
+		}
+	}
+}
+
+void DisplayManager::showGhost(const Block& block) {
+	const auto& cells = block.getCells();
+	for (int row = 0; row < 4; ++row) {
+		for (int col = 0; col < 4; ++col) {
+			if (cells[row][col] != nullptr) {
+				gotoxyFromRC(block.getRow() + row, block.getCol() + col);
+				drawCell(Colors::GRAY);
 			}
 		}
 	}

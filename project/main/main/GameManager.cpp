@@ -6,6 +6,12 @@ GameManager::GameManager() :
 	bm(), im(), dm(), sm(), lines(0), score(0) {
 }
 
+enum class gameMode {
+	// SOLO
+	// DUO
+	// SOLO_INF
+};
+
 void GameManager::run() {
 	init();
 	dm.showLogo();
@@ -25,7 +31,10 @@ void GameManager::run() {
 		Block currentBlock = bm.make_new_block();
 		bm.appendBlock(currentBlock);
 		dm.showNext(bm.getNextBlock());
+		bm.calculateGhostBlock(currentBlock);
 		dm.showCells(bm.getCellList());
+		dm.showGhost(bm.getGhostBlock());
+		dm.showBlock(currentBlock);
 
 		while (true) {
 			bool isPlaced = false;
@@ -46,7 +55,10 @@ void GameManager::run() {
 					if (firstHold) {
 						dm.showNext(bm.getNextBlock());
 					}
+					bm.calculateGhostBlock(currentBlock);
 					dm.showCells(bm.getCellList());
+					dm.showGhost(bm.getGhostBlock());
+					dm.showBlock(currentBlock);
 				}
 			}
 			if (input == Inputs::DROP) {
@@ -83,7 +95,10 @@ void GameManager::processEvents(Block& currentBlock) {
 		{
 		case Events::ON_MOVE_BLOCK:
 		case Events::ON_ROTATE_BLOCK:
+			bm.calculateGhostBlock(currentBlock);
 			dm.showCells(bm.getCellList());
+			dm.showGhost(bm.getGhostBlock());
+			dm.showBlock(currentBlock);
 			break;
 
 		case Events::ON_PLACE: {
@@ -100,7 +115,10 @@ void GameManager::processEvents(Block& currentBlock) {
 			currentBlock = bm.make_new_block();
 			bm.appendBlock(currentBlock);
 			dm.showNext(bm.getNextBlock());
+			bm.calculateGhostBlock(currentBlock);
 			dm.showCells(bm.getCellList());
+			dm.showGhost(bm.getGhostBlock());
+			dm.showBlock(currentBlock);
 			break;
 		}
 
