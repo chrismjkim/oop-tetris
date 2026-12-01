@@ -136,7 +136,6 @@ void GameManager::run() {
 		dm.showLayout();
 		dm.showHUD(current_stage, score, lines);
 
-		int stick_rate = sm.getStageData(current_stage).getStickRate();
 		int tick = 0;
 
 		Block currentBlock = bm.make_new_block();
@@ -279,7 +278,6 @@ void GameManager::processEvents(Block& currentBlock) {
 			}
 
 			// 2. 새 블록 생성 및 화면 갱신
-			// currentBlock = bm.make_new_block(sm.getStageData(current_stage).getStickRate());
 			currentBlock = bm.make_new_block();
 			consumeCoolingForNewPiece();
 			bm.appendBlock(currentBlock);
@@ -327,14 +325,14 @@ void GameManager::init() {
 	sm.setLine(0);
 	dm.resetab_xy();
 	current_stage = 0;
-	sm.addNewStage(Stage(40, 20, 20));
-	sm.addNewStage(Stage(38, 18, 20));
-	sm.addNewStage(Stage(35, 18, 20));
-	sm.addNewStage(Stage(30, 17, 20));
-	sm.addNewStage(Stage(25, 16, 20));
-	sm.addNewStage(Stage(20, 14, 20));
-	sm.addNewStage(Stage(15, 14, 20));
-	sm.addNewStage(Stage(10, 13, 20));
-	sm.addNewStage(Stage(6, 12, 20));
-	sm.addNewStage(Stage(4, 11, 99999));
+	sm.addNewStage(Stage(40, 20));
+	sm.addNewStage(Stage(38, 20));
+	sm.addNewStage(Stage(35, 20));
+	sm.addNewStage(Stage(30, 20));
+	sm.addNewStage(Stage(25, 20));
+	sm.addNewStage(Stage(20, 20));
+	sm.addNewStage(Stage(15, 20));
+	sm.addNewStage(Stage(10, 20));
+	sm.addNewStage(Stage(6, 20));
+	sm.addNewStage(Stage(4, 99999));
 }

@@ -82,17 +82,6 @@ Block BlockManager::make_new_block() {
 	if (pendingSpawn.getBlockid() != 0) {
 		return std::exchange(pendingSpawn, emptyBlock);
 	}
-	/*
-	int shape;
-	int i;
-	i = rand() % 100;
-	BlockType type = BlockType::I;
-	if (i >= stick_rate) {	//막대기 아닐 확률
-		shape = (rand() % 6) + 1;		//shape에는 1~6의 값이 들어감
-		type = static_cast<BlockType>(shape);
-	}
-	Block bl(type, ++blocks);
-	*/
 	return sevenBag.pop();
 }
 

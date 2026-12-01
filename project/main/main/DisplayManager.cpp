@@ -1,4 +1,4 @@
-﻿#include "Colors.h"
+#include "Colors.h"
 #include "DisplayManager.h"
 #include <string>
 #include <iostream>
