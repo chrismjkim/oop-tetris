@@ -41,8 +41,11 @@ void BlockManager::resetBlocks() {
 }
 
 int BlockManager::clearFullLines() {
+	// 가득찬 줄을 한 번에 지우고 한 번에 내리기
+	array<bool, ROW> fullRows{};
 	int clearedLines = 0;
 
+	// 아래쪽 줄부터 확인
 	for (int r = ROW - 1; r >= 0; r--) {
 		bool isFull = true;
 
@@ -54,19 +57,41 @@ int BlockManager::clearFullLines() {
 		}
 
 		if (isFull) {
+			fullRows[r] = true;
 			clearedLines++;
-
-			for (int k = r; k > 0; k--) {
-				cellList[k] = std::move(cellList[k - 1]);
-			}
-
-			cellList[0].fill(nullptr);
-
-			r++;
 		}
 	}
 
-	return clearedLines; // 지워진 줄 수 반환 (점수 계산용)
+	if (clearedLines == 0) {
+		return 0;
+	}
+
+	// 각 칸에 대해 낙하 거리를 검사
+	for (int c = 0; c < COL; c++) {
+		int fallDistance = 0;
+		for (int r = ROW - 1; r >= 0; r--) {
+			// 현재 칸의 낙하 거리는 같은 열에서 이미 제거한 아래쪽 칸의 수다.
+			CellPtr& cell = cellList[r][c];
+			if (fullRows[r]) {
+				// 강화칸이면 일반 칸으로 변경
+				if (cell->getIsReinforced()) {
+					cell->setType(CellState::NORMAL);
+				}
+				// 일반칸이면 
+				else {
+					cell.reset();
+					fallDistance++;
+					continue;
+				}
+			}
+
+			if (fallDistance > 0) {
+				cellList[r + fallDistance][c] = std::move(cell);
+			}
+		}
+	}
+
+	return clearedLines;
 }
 
 const array<array<CellPtr, BlockManager::COL>, BlockManager::ROW>& BlockManager::getCellList() const {

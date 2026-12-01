@@ -69,6 +69,7 @@ void GameManager::updateStageProgress() {
 			return;
 		}
 		gameCleared = finalStageCleared;
+		bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
 		am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
 	}
 }
@@ -134,6 +135,7 @@ enum class gameMode {
 void GameManager::run() {
 	init();
 	dm.showLogo();
+	
 	while (true) {
 		gameOver = false;
 		gameCleared = false;
@@ -151,6 +153,7 @@ void GameManager::run() {
 		while (!eventQueue.empty()) eventQueue.pop();
 
 		sm.setCurrentStage(dm.showKeys(4) - 1);
+		bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
 		dm.showLayout();
 		dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 
@@ -403,8 +406,9 @@ void GameManager::init() {
 	sm.setLine(0);
 	dm.resetab_xy();
 	sm.setCurrentStage(0);
-	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, 1));
-	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 2));
-	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3));
-	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 4));
+	int step = 10;
+	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, 1 * step));
+	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 2 * step, 0.05f));
+	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3 * step, 0.10f, 0.10f));
+	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 4 * step, 0.15f, 0.20f));
 }

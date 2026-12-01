@@ -2,9 +2,9 @@
 #include <utility>
 
 Stage::Stage(string stageName, const StageArtFrame& stageArt, StageGimmickSet gimmicks,
-	int speed, int clearLine)
+	int speed, int clearLine, float thiefRate, float reinforceRate)
 	: stageName(std::move(stageName)), stageArt(&stageArt), gimmicks(gimmicks),
-	  speed(speed), clearLine(clearLine) {
+	  speed(speed), clearLine(clearLine), thiefRate(thiefRate), reinforceRate(reinforceRate) {
 }
 
 string Stage::getStageName() const {

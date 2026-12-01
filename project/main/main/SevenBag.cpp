@@ -5,8 +5,8 @@
 using std::exchange;
 using std::swap;
 
-SevenBag::SevenBag() {
-	tryRefill();
+void SevenBag::setReinforceRate(float rate) {
+	reinforceRate = rate;
 }
 
 void SevenBag::clearBag() {
@@ -30,7 +30,23 @@ void SevenBag::restoreBag() {
 	clearBag();
 	// 뒤에서 꺼내므로 복원할 때는 역순으로 채운다.
 	for (int i = BAG_SIZE - 1; i >= 0; --i) {
-		bag[count] = Block(types[i], ++lastBlockId);
+		Block& block = bag[count];
+		block = Block(types[i], ++lastBlockId);
+
+		if (reinforceRate > 0.0f && rand() / (RAND_MAX + 1.0) < reinforceRate) {
+			array<Cell*, 16> occupiedCells{};
+			int occupiedCount = 0;
+			for (const auto& row : block.getCells()) {
+				for (const auto& cell : row) {
+					if (cell) {
+						occupiedCells[occupiedCount++] = cell.get();
+					}
+				}
+			}
+			if (occupiedCount > 0) {
+				occupiedCells[rand() % occupiedCount]->setType(CellState::REINFORCED);
+			}
+		}
 		++count;
 	}
 }
