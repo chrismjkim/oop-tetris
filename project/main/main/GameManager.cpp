@@ -1,5 +1,6 @@
 ﻿#include "GameManager.h"
 #include "Block.h"
+#include "StageArt.h"
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>
@@ -325,14 +326,9 @@ void GameManager::init() {
 	sm.setLine(0);
 	dm.resetab_xy();
 	current_stage = 0;
-	sm.addNewStage(Stage(40, 20));
-	sm.addNewStage(Stage(38, 20));
-	sm.addNewStage(Stage(35, 20));
-	sm.addNewStage(Stage(30, 20));
-	sm.addNewStage(Stage(25, 20));
-	sm.addNewStage(Stage(20, 20));
-	sm.addNewStage(Stage(15, 20));
-	sm.addNewStage(Stage(10, 20));
-	sm.addNewStage(Stage(6, 20));
-	sm.addNewStage(Stage(4, 99999));
+	constexpr int storyClearLines = 20;
+	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, storyClearLines));
+	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, storyClearLines));
+	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, storyClearLines));
+	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, storyClearLines));
 }

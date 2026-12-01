@@ -1,11 +1,16 @@
 ﻿#include "StageManager.h"
+#include <iterator>
+#include <utility>
 
 void StageManager::setLine(const int l) {
 	lines = l;
 }
 
 void StageManager::addNewStage(Stage s) {
-	stages[stageCount] = s;
+	if (stageCount < static_cast<int>(std::size(stages))) {
+		stages[stageCount] = std::move(s);
+		++stageCount;
+	}
 }
 
 Stage StageManager::getStageData(int stageNum) {
