@@ -22,6 +22,7 @@ private:
 
 	int score = 0, lines = 0;
 	int turnId = 0;
+	bool gameOver = false;	
 	bool currentPieceCooled = false;
 	bool heldPieceCooled = false;
 	unordered_map<int, BlockType> placedBlockTypes;
@@ -37,11 +38,14 @@ private:
 	void updateBoard(Inputs input, Block& currentBlock, int& tick);
 	void processEvents(Block& currentBlock);
 	void setupAugmentCallbacks();
+	int getStageLineTarget();
+	void updateStageProgress();
+	void showHUD();
 	void consumeCoolingForNewPiece();
 	void dispatchDestroyedBlocks();
 
 public:
-	int current_stage = 0;
+	// int current_stage = 0;
 	GameManager();
 	void run();
 	void init();

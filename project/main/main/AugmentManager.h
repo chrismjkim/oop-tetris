@@ -19,8 +19,11 @@ struct GameContext;
 class AugmentManager
 {
 private:
+	int augmentOfferInterval = 10;
+	int nextOfferLine = 1;
+
 	vector<Augment> currentAug;
-	vector<Augment> pendingOffers;
+	vector<Augment> pendingOffers; // 다음 뜰 증강 3개
 	AugmentGenerator generator;
 
 	int dispatchFiltered(Events e, GameContext& ctx, const function<bool(const Augment&)>& filter);
@@ -71,4 +74,8 @@ public:
 	vector<const Augment*> getAugmentsByGimmick(StageGimmick gimmick) const;
 
 	AugmentGenerator& getGenerator() { return generator; }
+
+	// getter
+	int getAugmentOfferInterval() { return augmentOfferInterval; }
+	int getNextOfferLine() { return nextOfferLine; }
 };

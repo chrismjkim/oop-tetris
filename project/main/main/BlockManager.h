@@ -52,6 +52,7 @@ public:
 	bool rotateBlock(Block& currentBlock);
 	bool holdBlock(Block& currentBlock);
 	bool dropBlock(Block& currentBlock);
+	bool isGameOver();
 	const Block& getHeldBlock() const;
 	const Block& getNextBlock();
 	const Block& getGhostBlock();

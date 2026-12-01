@@ -9,7 +9,7 @@
 
 GameManager::GameManager() :
 	score(0), lines(0), bm(), dm(), im(), sm(), am(),
-	ctx(score, lines, current_stage, bm, sm) {
+	ctx(score, lines, sm.getCurrentStageRef(), bm, sm) {
 	setupAugmentCallbacks();
 }
 
@@ -27,18 +27,14 @@ void GameManager::setupAugmentCallbacks() {
 		const int cleared = bm.clearFullLines();
 		if (cleared > 0) {
 			lines += cleared;
-			score += cleared * (100 + (current_stage * 10) + (rand() % 10));
+			score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
 			ctx.dirtyVoidColumns.fill(true);
 
-			if (lines >= sm.getStageData(current_stage).getClearLine()) {
-				if (current_stage < 9) {
-					current_stage++;
-					lines = 0;
-					am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
-				}
+			if (sm.checkStageCleared(lines)) {
+				am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
 			}
 
-			dm.showHUD(current_stage, score, lines);
+			dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 			dm.showCells(bm.getCellList());
 
 			const AugmentEventData savedEvent = ctx.event;
@@ -120,6 +116,7 @@ void GameManager::run() {
 	init();
 	dm.showLogo();
 	while (true) {
+		gameOver = false;
 		bm.Resume();
 		bm.resetBlocks();
 		score = 0;
@@ -133,12 +130,15 @@ void GameManager::run() {
 		ctx.event = AugmentEventData{};
 		while (!eventQueue.empty()) eventQueue.pop();
 
-		current_stage = dm.showKeys();
+		sm.setCurrentStage(dm.showKeys(4) - 1);
 		dm.showLayout();
-		dm.showHUD(current_stage, score, lines);
+		dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 
 		int tick = 0;
 
+		if (bm.isGameOver()) {
+			return;
+		}
 		Block currentBlock = bm.make_new_block();
 		consumeCoolingForNewPiece();
 		bm.appendBlock(currentBlock);
@@ -155,6 +155,9 @@ void GameManager::run() {
 			}
 			if (!bm.isPaused()) {
 				updateBoard(input, currentBlock, tick);
+				if (gameOver) {
+					return;
+				}
 			}
 			Sleep(30);
 		}
@@ -165,7 +168,7 @@ void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
 	// 재개 시 이전 이벤트를 먼저 마무리한다.
 	if (!eventQueue.empty()) {
 		processEvents(currentBlock);
-		if (bm.isPaused()) {
+		if (gameOver || bm.isPaused()) {
 			return;
 		}
 	}
@@ -206,7 +209,7 @@ void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
 			dm.showHold(bm.getHeldBlock());
 			dm.showNext(bm.getNextBlock());
 			dm.showCells(bm.getCellList());
-			dm.showHUD(current_stage, score, lines);
+			dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 		}
 	}
 	if (bm.isPaused()) {
@@ -270,7 +273,7 @@ void GameManager::processEvents(Block& currentBlock) {
 			int cleared = bm.clearFullLines();
 			if (cleared > 0) {
 				lines += cleared;
-				score += cleared * (100 + (current_stage * 10) + (rand() % 10));
+				score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
 				ctx.dirtyVoidColumns.fill(true);
 				ctx.event.clearedLines = cleared;
 				ctx.event.isFromFiller = false;
@@ -279,6 +282,10 @@ void GameManager::processEvents(Block& currentBlock) {
 			}
 
 			// 2. 새 블록 생성 및 화면 갱신
+			if (bm.isGameOver()) {
+				gameOver = true;
+				return;
+			}
 			currentBlock = bm.make_new_block();
 			consumeCoolingForNewPiece();
 			bm.appendBlock(currentBlock);
@@ -301,16 +308,21 @@ void GameManager::processEvents(Block& currentBlock) {
 			}
 
 			// 스테이지 목표 라인 달성 시 다음 스테이지로 이동
-			if (lines >= sm.getStageData(current_stage).getClearLine()) {
-				if (current_stage < 9) {
-					current_stage++;
-					lines = 0;
-					am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
-				}
+			if (sm.checkStageCleared(lines)) {
+				am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
 			}
 			// 변경된 스탯(스테이지, 점수, 라인 수) 화면에 반영
-			dm.showHUD(current_stage, score, lines);
+			dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 			dm.showCells(bm.getCellList());
+
+			// 증강 팝업 띄우기
+			if (lines >= am.getNextOfferLine()) {
+				const auto& offers = am.rollOffersForStage(sm.getCurrentStageData().getGimmicks());
+				if (!offers.empty()) {
+					bm.Pause();
+					dm.showAugmentPanel(offers, 0);
+				}
+			}
 			break;
 		}
 
@@ -325,10 +337,9 @@ void GameManager::init() {
 	bm.resetBlocks();
 	sm.setLine(0);
 	dm.resetab_xy();
-	current_stage = 0;
-	constexpr int storyClearLines = 20;
-	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, storyClearLines));
-	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, storyClearLines));
-	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, storyClearLines));
-	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, storyClearLines));
+	sm.setCurrentStage(0);
+	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, 20));
+	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 40));
+	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 60));
+	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 80));
 }

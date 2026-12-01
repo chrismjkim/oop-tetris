@@ -166,6 +166,7 @@
     <ClInclude Include="StageArt.h" />
     <ClInclude Include="StageGimmick.h" />
     <ClInclude Include="StageManager.h" />
+    <ClInclude Include="Thief.h" />
     <ClInclude Include="TrgOnAcquire.h" />
     <ClInclude Include="TrgOnBlockAction.h" />
     <ClInclude Include="TrgOnEvent.h" />
@@ -189,6 +190,7 @@
     <ClCompile Include="SevenBag.cpp" />
     <ClCompile Include="Stage.cpp" />
     <ClCompile Include="StageManager.cpp" />
+    <ClCompile Include="Thief.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="main.rc" />

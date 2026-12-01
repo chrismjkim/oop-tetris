@@ -22,6 +22,6 @@ public:
 	const StageArtFrame* getStageArt() const;
 	StageGimmickSet getGimmicks() const;
 	int getSpeed() const; // Cells per second
-	int getClearLine() const;
+	int getClearLines() const;
 };
 

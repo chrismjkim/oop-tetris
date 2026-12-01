@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include <array>
+#include <cstddef>
+#include <vector>
 
 #include "Util.h"
 #include "BlockType.h"
@@ -8,6 +10,8 @@
 #include "Colors.h"
 
 using std::array;
+
+class Augment;
 
 
 // 화면 출력 및 연출 담당
@@ -26,11 +30,12 @@ public:
 	void gotoxy(int x, int y);
 	void gotoxyFromRC(int row, int col);
 	void showLogo();
-	int showKeys();
+	int showKeys(int maxLevel = 8);
 	void showBlock(Block& block);
 	void showGameBoard();
 	void showLayout();
-	void showHUD(int level, int score, int lines);
+	void showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex);
+	void showHUD(int level, int score, int lines, int lineTarget = 0);
 	void showHold(const Block& block);
 	void showNext(const Block& block);
 	void showGhost(const Block& block);
@@ -44,5 +49,6 @@ public:
 	void showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Util::MAXBOARDROW>& cellList);
 	void drawCell(int color);
 	void drawCell(Colors color);
+	void drawCell(CellPtr cell);
 };
 

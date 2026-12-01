@@ -23,6 +23,6 @@ int Stage::getSpeed() const {
 	return speed;
 }
 
-int Stage::getClearLine() const {
+int Stage::getClearLines() const {
 	return clearLine;
 }

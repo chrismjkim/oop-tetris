@@ -193,6 +193,12 @@ bool BlockManager::dropBlock(Block& currentBlock) {
     return moveBlock(currentBlock, distance, 0);
 }
 
+// 다음 블럭을 설치할 수 없으면 게임오버
+bool BlockManager::isGameOver() {
+	Block nextBlock = getNextBlock();
+	return !canPlace(nextBlock);
+}
+
 void BlockManager::calculateGhostBlock(Block& block) {
 	ghostBlock = block;
 	if (block.getBlockid() == 0) {

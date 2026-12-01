@@ -16,3 +16,15 @@ void StageManager::addNewStage(Stage s) {
 Stage StageManager::getStageData(int stageNum) {
 	return stages[stageNum];
 }
+
+Stage StageManager::getCurrentStageData() {
+	return stages[currentStage];
+}
+
+bool StageManager::checkStageCleared(int clearedLines) {
+	bool result = clearedLines >= getCurrentStageData().getClearLines(); 
+	if (result && currentStage + 1 < stageCount) {
+		currentStage++;
+	}
+	return result;
+}

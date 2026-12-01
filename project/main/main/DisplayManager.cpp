@@ -1,6 +1,8 @@
-#include "Colors.h"
+﻿#include "Colors.h"
 #include "DisplayManager.h"
+#include "Augment.h"
 #include <string>
+#include <string_view>
 #include <iostream>
 #include <Windows.h>
 #include <conio.h>
@@ -137,12 +139,97 @@ void DisplayManager::showLayout() {
 	showControls();
 }
 
-void DisplayManager::showHUD(int level, int score, int lines) {
+static wstring widenAugmentText(const string& text) {
+	const int byteCount = static_cast<int>(text.size());
+	const int length = MultiByteToWideChar(CP_UTF8, 0, text.data(), byteCount, nullptr, 0);
+	if (length <= 0) return {};
+
+	wstring wide(length, L' ');
+	MultiByteToWideChar(CP_UTF8, 0, text.data(), byteCount, wide.data(), length);
+	return wide;
+}
+
+static int consoleCharWidth(wchar_t character) {
+	WORD type = 0;
+	GetStringTypeW(CT_CTYPE3, &character, 1, &type);
+	const bool hangul = character >= L'\uAC00' && character <= L'\uD7A3';
+	return hangul || (type & (C3_FULLWIDTH | C3_HIRAGANA | C3_IDEOGRAPH)) ? 2 : 1;
+}
+
+static wstring takeAugmentCardLine(std::wstring_view& text, int width, bool lastLine) {
+	std::size_t length = 0;
+	int columns = 0;
+	while (length < text.size()) {
+		const int characterWidth = consoleCharWidth(text[length]);
+		if (columns + characterWidth > width) break;
+		columns += characterWidth;
+		++length;
+	}
+
+	const bool ellipsis = lastLine && length < text.size();
+	if (ellipsis) {
+		while (columns > width - 3) {
+			columns -= consoleCharWidth(text[--length]);
+		}
+	}
+	wstring line(text.substr(0, length));
+	text.remove_prefix(length);
+	if (ellipsis) line += L"...";
+	return line;
+}
+
+void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex) {
+	setTextColor(Colors::YELLOW);
+	gotoxy(ab_x - previewWidth, ab_y - 3);
+	writeConsoleText(L"CHOOSE AUGMENT");
+
+	constexpr int cardHeight = 5;
+	constexpr int cardGap = 1;
+	const int innerWidth = (COL + 2) * WIDTH - 2;
+	const wstring horizontal(innerWidth, L'━');
+	const wstring upperEdge = L"┏" + horizontal + L"┓";
+	const wstring lowerEdge = L"┗" + horizontal + L"┛";
+	const wstring interior = L"┃" + wstring(innerWidth, L' ') + L"┃";
+
+	for (std::size_t index = 0; index < offers.size() && index < 3; ++index) {
+		const bool selected = index == selectedIndex;
+		const int top = ab_y + 1 + static_cast<int>(index) * (cardHeight + cardGap);
+		setTextColor(selected ? Colors::YELLOW : Colors::GRAY);
+
+		gotoxy(ab_x, top);
+		writeConsoleText(upperEdge);
+		for (int row = 1; row < cardHeight - 1; ++row) {
+			gotoxy(ab_x, top + row);
+			writeConsoleText(interior);
+		}
+		gotoxy(ab_x, top + cardHeight - 1);
+		writeConsoleText(lowerEdge);
+
+		const wstring name = widenAugmentText(offers[index].getName());
+		std::wstring_view nameText(name);
+		gotoxy(ab_x + 1, top + 1);
+		writeConsoleText(takeAugmentCardLine(nameText, innerWidth, true));
+
+		const wstring description = widenAugmentText(offers[index].getDescription());
+		std::wstring_view descriptionText(description);
+		for (int row = 2; row < cardHeight - 1; ++row) {
+			gotoxy(ab_x + 1, top + row);
+			writeConsoleText(takeAugmentCardLine(descriptionText, innerWidth, row == cardHeight - 2));
+		}
+	}
+}
+
+void DisplayManager::showHUD(int level, int score, int lines, int lineTarget) {
 	setTextColor(Colors::WHITE);
 	gotoxy(1, 0);
 	writeConsoleText(L"SCORE " + to_wstring(score) + L"          ");
 	gotoxy(22, 0);
-	writeConsoleText(L"LINES " + to_wstring(lines) + L"          ");
+	wstring lineText = L"LINES " + to_wstring(lines);
+	if (lineTarget > 0) {
+		lineText += L" / " + to_wstring(lineTarget);
+	}
+	lineText.resize(20, L' ');
+	writeConsoleText(lineText);
 	gotoxy(42, 0);
 	writeConsoleText(L"STAGE " + to_wstring(level) + L" ");
 }
@@ -224,7 +311,7 @@ void DisplayManager::showControls() {
 	writeConsoleText(L"Arrows: move/rotate/drop  SPACE: hard drop  C: hold  ESC: quit");
 }
 
-int DisplayManager::showKeys() {
+int DisplayManager::showKeys(int maxLevel) {
 	int in = 0;
 	setTextColor(Colors::GRAY);
 	const string ip[] = {
@@ -244,9 +331,9 @@ int DisplayManager::showKeys() {
 		cout << line << endl;
 		Sleep(10);
 	}
-	while (in < 1 || in>8) {
+	while (in < 1 || in > maxLevel) {
 		gotoxy(10, 3);
-		cout << "Select Start level[1-8]:       \b\b\b\b\b\b\b";
+		cout << "Select Start level[1-" << maxLevel << "]:       \b\b\b\b\b\b\b";
 		cin >> in;
 	}
 	system("cls");
@@ -337,4 +424,8 @@ void DisplayManager::drawCell(int color) {
 
 void DisplayManager::drawCell(Colors color) {
 	drawCell(static_cast<int>(color));
+}
+
+void DisplayManager::drawCell(CellPtr cell) {
+
 }
