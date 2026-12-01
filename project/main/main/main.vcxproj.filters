@@ -191,6 +191,9 @@
     <ClCompile Include="Inputs.h">
       <Filter>헤더 파일\Constants</Filter>
     </ClCompile>
+    <ClCompile Include="AugmentCardInfo.cpp">
+      <Filter>소스 파일\Augments</Filter>
+    </ClCompile>
     <ClCompile Include="AugmentGenerator.cpp">
       <Filter>소스 파일\Augments</Filter>
     </ClCompile>

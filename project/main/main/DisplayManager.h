@@ -25,6 +25,7 @@ private:
 	int ab_y = Util::getDisplayY();
 	static constexpr int previewWidth = 12;
 	void showPreviewFrame(int x, const wchar_t* title);
+	void drawCell(const CellPtr& cell, int backgroundColor);
 public:
 	DisplayManager();
 	void gotoxy(int x, int y);

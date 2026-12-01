@@ -1,8 +1,8 @@
 ﻿#include "Cell.h"
-Cell::Cell(int id, int color) : Cell(CellState::NORMAL, id, color) {}
+Cell::Cell(int id, int color) : Cell(CellState::NORMAL, id, color, false, false) {}
 
-Cell::Cell(CellState type, int id, int color) : type(type), blockid(id), color(color) {}
-
+Cell::Cell(CellState type, int id, int color, bool isReinforced=false, bool isThiefTargeted=false) 
+	: type(type), blockid(id), color(color), isReinforced(isReinforced), isThiefTargeted(isThiefTargeted) {}
 
 CellState Cell::getType() {
 	return type;
@@ -10,6 +10,9 @@ CellState Cell::getType() {
 
 void Cell::setType(CellState type) {
 	this->type = type;
+	if (type == CellState::NORMAL || type == CellState::REINFORCED) {
+		isReinforced = type == CellState::REINFORCED;
+	}
 }
 
 int Cell::getBlockId() const {

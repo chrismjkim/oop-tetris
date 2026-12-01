@@ -1,6 +1,8 @@
-﻿#include "Colors.h"
+﻿#pragma region 설정
+#include "Colors.h"
 #include "DisplayManager.h"
 #include "Augment.h"
+#include <optional>
 #include <string>
 #include <string_view>
 #include <iostream>
@@ -13,7 +15,18 @@ using std::endl;
 using std::string;
 using std::wstring;
 using std::to_wstring;
+#pragma endregion
 
+std::optional<std::array<std::wstring, 3>> makeAugmentCardText(
+	std::string_view effectId, const ITrigger& trigger, const IEffect& effect);
+
+static void writeConsoleText(const wstring& text) {
+	DWORD written;
+	WriteConsoleW(GetStdHandle(STD_OUTPUT_HANDLE), text.c_str(),
+		static_cast<DWORD>(text.size()), &written, nullptr);
+}
+
+#pragma region 색상 관련
 static constexpr Colors blockColors[] = {
 	Colors::DARK_BLUE, Colors::DARK_GREEN, Colors::DARK_SKY_BLUE,
 	Colors::DARK_RED, Colors::DARK_VOILET, Colors::DARK_YELLOW
@@ -27,11 +40,13 @@ static wstring rgbToWstring(int color) {
 	return to_wstring(red) + L";" + to_wstring(green) + L";" + to_wstring(blue);
 }
 
-static void writeConsoleText(const wstring& text) {
-	DWORD written;
-	WriteConsoleW(GetStdHandle(STD_OUTPUT_HANDLE), text.c_str(),
-		static_cast<DWORD>(text.size()), &written, nullptr);
+void DisplayManager::setTextColor(Colors color) {
+
+	const int icolor = static_cast<int>(color);
+	writeConsoleText(L"\x1b[38;2;" + rgbToWstring(icolor) + L"m");
 }
+#pragma endregion
+
 
 static void writeCell(const wstring& background) {
 	// 검정 글자색, 셀 배경색, 윗줄과 오른쪽 구분선
@@ -53,11 +68,6 @@ DisplayManager::DisplayManager() {
 	}
 }
 
-void DisplayManager::setTextColor(Colors color) {
-
-	const int icolor = static_cast<int>(color);
-	writeConsoleText(L"\x1b[38;2;" + rgbToWstring(icolor) + L"m");
-}
 
 
 void DisplayManager::gotoxy(int x, int y) {
@@ -149,35 +159,6 @@ static wstring widenAugmentText(const string& text) {
 	return wide;
 }
 
-static int consoleCharWidth(wchar_t character) {
-	WORD type = 0;
-	GetStringTypeW(CT_CTYPE3, &character, 1, &type);
-	const bool hangul = character >= L'\uAC00' && character <= L'\uD7A3';
-	return hangul || (type & (C3_FULLWIDTH | C3_HIRAGANA | C3_IDEOGRAPH)) ? 2 : 1;
-}
-
-static wstring takeAugmentCardLine(std::wstring_view& text, int width, bool lastLine) {
-	std::size_t length = 0;
-	int columns = 0;
-	while (length < text.size()) {
-		const int characterWidth = consoleCharWidth(text[length]);
-		if (columns + characterWidth > width) break;
-		columns += characterWidth;
-		++length;
-	}
-
-	const bool ellipsis = lastLine && length < text.size();
-	if (ellipsis) {
-		while (columns > width - 3) {
-			columns -= consoleCharWidth(text[--length]);
-		}
-	}
-	wstring line(text.substr(0, length));
-	text.remove_prefix(length);
-	if (ellipsis) line += L"...";
-	return line;
-}
-
 void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex) {
 	setTextColor(Colors::YELLOW);
 	gotoxy(ab_x - previewWidth, ab_y - 3);
@@ -205,16 +186,30 @@ void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::s
 		gotoxy(ab_x, top + cardHeight - 1);
 		writeConsoleText(lowerEdge);
 
-		const wstring name = widenAugmentText(offers[index].getName());
-		std::wstring_view nameText(name);
-		gotoxy(ab_x + 1, top + 1);
-		writeConsoleText(takeAugmentCardLine(nameText, innerWidth, true));
+		const Augment& offer = offers[index];
+		const ITrigger* trigger = offer.getTrigger();
+		const IEffect* effect = offer.getEffect();
+		std::string_view effectId = offer.getBlueprintId();
+		const auto separator = effectId.find('+');
+		if (separator != std::string_view::npos) {
+			effectId.remove_prefix(separator + 1);
+		}
 
-		const wstring description = widenAugmentText(offers[index].getDescription());
-		std::wstring_view descriptionText(description);
-		for (int row = 2; row < cardHeight - 1; ++row) {
-			gotoxy(ab_x + 1, top + row);
-			writeConsoleText(takeAugmentCardLine(descriptionText, innerWidth, row == cardHeight - 2));
+		std::optional<std::array<wstring, 3>> cardText;
+		if (trigger != nullptr && effect != nullptr) {
+			cardText = makeAugmentCardText(effectId, *trigger, *effect);
+		}
+		if (!cardText) {
+			cardText = std::array{
+				widenAugmentText(offer.getName()),
+				trigger != nullptr ? widenAugmentText(trigger->getTriggerDesc()) : wstring{},
+				effect != nullptr ? widenAugmentText(effect->getEffectDesc()) : wstring{}
+			};
+		}
+		int textRow = top + 1;
+		for (const auto& line : *cardText) {
+			gotoxy(ab_x + 1, textRow++);
+			writeConsoleText(line);
 		}
 	}
 }
@@ -253,7 +248,7 @@ void DisplayManager::showHold(const Block& block) {
 		for (int col = 0; col < 4; ++col) {
 			gotoxy(x + col * WIDTH, ab_y + 2 + row);
 			if (cells[row][col]) {
-				drawCell(cells[row][col]->getColor());
+				drawCell(cells[row][col]);
 			}
 			else {
 				writeConsoleText(L"  ");
@@ -269,7 +264,7 @@ void DisplayManager::showNext(const Block& block) {
 		for (int col = 0; col < 4; ++col) {
 			gotoxy(x + col * WIDTH, ab_y + 2 + row);
 			if (cells[row][col]) {
-				drawCell(cells[row][col]->getColor());
+				drawCell(cells[row][col]);
 			}
 			else {
 				writeConsoleText(L"  ");
@@ -282,10 +277,12 @@ void DisplayManager::showGhost(const Block& block) {
 	const auto& cells = block.getCells();
 	for (int row = 0; row < 4; ++row) {
 		for (int col = 0; col < 4; ++col) {
-			if (cells[row][col] != nullptr) {
-				gotoxyFromRC(block.getRow() + row, block.getCol() + col);
-				drawCell(Colors::GRAY);
+			const auto& cell = cells[row][col];
+			if (cell == nullptr) {
+				continue;
 			}
+			gotoxyFromRC(block.getRow() + row, block.getCol() + col);
+			drawCell(cell, static_cast<int>(Colors::GRAY));
 		}
 	}
 }
@@ -391,7 +388,7 @@ void DisplayManager::showBlock(Block& block) {
 		for (int j = 0; j < 4; j++) {
 			gotoxyFromRC(r + i, c + j);
 			if (cells[i][j] != nullptr) {
-				drawCell(cells[i][j]->getColor());
+				drawCell(cells[i][j]);
 			}
 		}
 	}
@@ -405,7 +402,7 @@ void DisplayManager::showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Ut
 			if (cell != nullptr) {
 				gotoxyFromRC(r, c); 
 
-				drawCell(cell->getColor());
+				drawCell(cell);
 			}
 			else {
 				gotoxyFromRC(r, c);
@@ -427,5 +424,23 @@ void DisplayManager::drawCell(Colors color) {
 }
 
 void DisplayManager::drawCell(CellPtr cell) {
+	if (cell == nullptr) {
+		return;
+	}
+	drawCell(cell, cell->getColor());
+}
 
+void DisplayManager::drawCell(const CellPtr& cell, int backgroundColor) {
+	if (cell->getIsThiefTargeted()) {
+		// 도둑 셀 렌더링(##)
+		writeConsoleText(L"\x1b[0;38;2;" + rgbToWstring(cell->getColor()) + L"m##\x1b[0m");
+		return;
+	}
+
+	if (!cell->getIsReinforced()) {
+		drawCell(backgroundColor);
+		return;
+	}
+	// 강화 셀 렌더링(==)
+	writeConsoleText(L"\x1b[0;30;48;2;" + rgbToWstring(backgroundColor) + L";53m==\x1b[0m");
 }
