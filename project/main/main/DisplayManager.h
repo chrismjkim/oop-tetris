@@ -36,6 +36,7 @@ public:
 	void showGameBoard();
 	void showLayout();
 	void showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex);
+	void clearAugmentPrompt();
 	void showHUD(int level, int score, int lines, int lineTarget = 0);
 	void showHold(const Block& block);
 	void showNext(const Block& block);

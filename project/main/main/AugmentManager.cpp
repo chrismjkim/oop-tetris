@@ -144,6 +144,7 @@ bool AugmentManager::selectOffer(size_t index, GameContext& ctx) {
 	}
 	Augment chosen = move(pendingOffers[index]);
 	pendingOffers.clear();
+	nextOfferLine += augmentOfferInterval;
 	addAug(move(chosen), ctx);
 	return true;
 }

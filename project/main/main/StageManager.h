@@ -19,6 +19,7 @@ public:
 	Stage getStageData(int stageNum);
 	Stage getCurrentStageData();
 	bool checkStageCleared(int clearedLines);
+	bool checkGameCleared(int clearedLines) const;
 	int getCurrentStage() { return currentStage; }
 	int& getCurrentStageRef() { return currentStage; }
 };

@@ -20,7 +20,7 @@ class AugmentManager
 {
 private:
 	int augmentOfferInterval = 10;
-	int nextOfferLine = 1;
+	int nextOfferLine = 10;
 
 	vector<Augment> currentAug;
 	vector<Augment> pendingOffers; // 다음 뜰 증강 3개

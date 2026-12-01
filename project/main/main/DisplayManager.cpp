@@ -29,7 +29,7 @@ static void writeConsoleText(const wstring& text) {
 #pragma region 색상 관련
 static constexpr Colors blockColors[] = {
 	Colors::DARK_BLUE, Colors::DARK_GREEN, Colors::DARK_SKY_BLUE,
-	Colors::DARK_RED, Colors::DARK_VOILET, Colors::DARK_YELLOW
+	Colors::DARK_RED, Colors::DARK_VOILET, Colors::DARK_YELLOW,
 };
 
 static wstring rgbToWstring(int color) {
@@ -159,10 +159,12 @@ static wstring widenAugmentText(const string& text) {
 	return wide;
 }
 
+static constexpr std::wstring_view augmentPrompt = L"CHOOSE AUGMENT";
+
 void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex) {
 	setTextColor(Colors::YELLOW);
 	gotoxy(ab_x - previewWidth, ab_y - 3);
-	writeConsoleText(L"CHOOSE AUGMENT");
+	writeConsoleText(wstring(augmentPrompt));
 
 	constexpr int cardHeight = 5;
 	constexpr int cardGap = 1;
@@ -212,6 +214,11 @@ void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::s
 			writeConsoleText(line);
 		}
 	}
+}
+
+void DisplayManager::clearAugmentPrompt() {
+	gotoxy(ab_x - previewWidth, ab_y - 3);
+	writeConsoleText(wstring(augmentPrompt.size(), L' '));
 }
 
 void DisplayManager::showHUD(int level, int score, int lines, int lineTarget) {

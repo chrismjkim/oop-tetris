@@ -20,6 +20,7 @@ public:
 	int getColor();
 	bool getIsReinforced() const { return isReinforced; }
 	bool getIsThiefTargeted() const { return isThiefTargeted; }
+	void setIsThiefTargeted(bool targeted) { isThiefTargeted = targeted; }
 
 };
 

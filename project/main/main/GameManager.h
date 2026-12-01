@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <queue>
 #include <unordered_map>
 #include "AugmentManager.h"
@@ -9,6 +10,7 @@
 #include "InputManager.h"
 #include "StageManager.h"
 #include "Events.h"
+#include "Thief.h"
 using std::queue;
 using std::unordered_map;
 
@@ -22,7 +24,9 @@ private:
 
 	int score = 0, lines = 0;
 	int turnId = 0;
-	bool gameOver = false;	
+	std::size_t selectedAugmentIndex = 0;
+	bool gameOver = false;
+	bool gameCleared = false;
 	bool currentPieceCooled = false;
 	bool heldPieceCooled = false;
 	unordered_map<int, BlockType> placedBlockTypes;
@@ -35,7 +39,10 @@ private:
 	AugmentManager am;
 	GameContext ctx;
 
+	Thief thief;
+
 	void updateBoard(Inputs input, Block& currentBlock, int& tick);
+	void handleAugmentSelection(Inputs input, Block& currentBlock);
 	void processEvents(Block& currentBlock);
 	void setupAugmentCallbacks();
 	int getStageLineTarget();

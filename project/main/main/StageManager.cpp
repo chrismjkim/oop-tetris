@@ -22,9 +22,17 @@ Stage StageManager::getCurrentStageData() {
 }
 
 bool StageManager::checkStageCleared(int clearedLines) {
+	if (currentStage < 0 || currentStage >= stageCount) {
+		return false;
+	}
 	bool result = clearedLines >= getCurrentStageData().getClearLines(); 
 	if (result && currentStage + 1 < stageCount) {
 		currentStage++;
 	}
 	return result;
+}
+
+bool StageManager::checkGameCleared(int clearedLines) const {
+	return stageCount > 0 && currentStage == stageCount - 1 &&
+		clearedLines >= stages[currentStage].getClearLines();
 }

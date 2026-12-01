@@ -13,6 +13,7 @@ private:
 	StageGimmickSet gimmicks;
 	int speed = 1;
 	int clearLine = 20;
+	float thiefRate = 0;
 public:
 	Stage() = default;
 	Stage(string stageName, const StageArtFrame& stageArt, StageGimmickSet gimmicks,
@@ -23,5 +24,7 @@ public:
 	StageGimmickSet getGimmicks() const;
 	int getSpeed() const; // Cells per second
 	int getClearLines() const;
+	float setThiefRate(float rate ) { thiefRate = rate; }
+	float getThiefRate() { return thiefRate; }
 };
 
