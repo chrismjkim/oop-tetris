@@ -14,6 +14,8 @@
 #include "Thief.h"
 using std::unordered_map;
 
+enum class SoundCue;
+
 // 전체 게임 데이터 관리 및 진행(루프)
 // 
 class GameManager
@@ -51,7 +53,7 @@ private:
 	void updateBoard(Inputs input, int& tick);
 	void handleAugmentSelection(Inputs input);
 	void handleBlockMoved();
-	void handleBlockPlaced();
+	void handleBlockPlaced(SoundCue contact);
 	void handleEvents();
 	void setupAugmentCallbacks();
 	int getStageLineTarget();

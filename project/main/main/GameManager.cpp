@@ -1,5 +1,6 @@
 ﻿#include "GameManager.h"
 #include "Block.h"
+#include "Sound.h"
 #include "StageArt.h"
 #include <Windows.h>
 #include <algorithm>
@@ -13,8 +14,12 @@ GameManager::GameManager() :
 	
 	// 이벤트 구독 (함수 객체 이용)
 	em.Subscribe(Events::ON_MOVE_BLOCK, [this]() { handleBlockMoved(); });
-	em.Subscribe(Events::ON_ROTATE_BLOCK, [this]() { handleBlockMoved(); });
-	em.Subscribe(Events::ON_PLACE, [this]() { handleBlockPlaced(); });
+	em.Subscribe(Events::ON_ROTATE_BLOCK, [this]() {
+		Sound::instance().play(SoundCue::Rotate);
+		handleBlockMoved();
+	});
+	em.Subscribe(Events::ON_PLACE, [this]() { handleBlockPlaced(SoundCue::Lock); });
+	em.Subscribe(Events::ON_HARD_DROP, [this]() { handleBlockPlaced(SoundCue::Drop); });
 
 	setupAugmentCallbacks();
 }
@@ -40,8 +45,10 @@ void GameManager::setupAugmentCallbacks() {
 	};
 
 	ctx.onFillerLineClear = [this]() -> int {
-		const int cleared = bm.clearFullLines();
+		bool downgradedReinforced = false;
+		const int cleared = bm.clearFullLines(&downgradedReinforced);
 		if (cleared > 0) {
+			Sound::instance().playLineClear(cleared, downgradedReinforced);
 			lines += cleared;
 			score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
 			ctx.dirtyVoidColumns.fill(true);
@@ -141,6 +148,7 @@ enum class gameMode {
 
 void GameManager::run() {
 	init();
+	Sound::instance().play(SoundCue::Start);
 	dm.showLogo();
 
 	gameOver = !prepareGame();
@@ -174,6 +182,7 @@ bool GameManager::prepareGame() {
 	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 	dm.showLayout();
 	showHUD();
+	Sound::instance().beginRound();
 
 	if (bm.isGameOver()) {
 		return false;
@@ -191,6 +200,7 @@ void GameManager::restartGame() {
 }
 
 void GameManager::cleanupGame() {
+	Sound::instance().resetRound();
 	em.ClearPendingEvents();
 	am.clearAug();
 	ctx.resetAugmentState();
@@ -200,9 +210,13 @@ void GameManager::cleanupGame() {
 #pragma region Update
 bool GameManager::Update(int& tick) {
 	// 한 프레임 단위
-	const Inputs input = im.checkInput();
+	Inputs input = im.checkInput();
 	if (input == Inputs::QUIT) {
 		return false;
+	}
+	if (input == Inputs::TOGGLE_MUSIC) {
+		Sound::instance().toggleMusic();
+		input = Inputs::NONE;
 	}
 	if (gameOver || gameCleared) {
 		if (input == Inputs::RESTART) {
@@ -224,7 +238,9 @@ bool GameManager::Update(int& tick) {
 }
 
 void GameManager::LateUpdate() {
-
+	const auto state = gameCleared ? RoundSound::Victory
+		: gameOver ? RoundSound::Defeat : RoundSound::Playing;
+	Sound::instance().updateRound(sm.getCurrentStage(), state);
 }
 
 #pragma endregion
@@ -249,6 +265,7 @@ void GameManager::updateBoard(Inputs input, int& tick) {
 		const int heldBlockId = currentBlock.getBlockid();
 		const bool firstHold = bm.getHeldBlock().getBlockid() == 0;
 		if (bm.holdBlock()) {
+			Sound::instance().play(SoundCue::Hold);
 			tick = 0;
 			// 홀드 증강 실행 (낙하 중 블록을 잠시 보드에서 제외해 공극 판정 왜곡 방지)
 			bm.removeBlock(currentBlock);
@@ -314,6 +331,7 @@ void GameManager::handleAugmentSelection(Inputs input) {
 		++selectedAugmentIndex;
 	}
 	else if (input == Inputs::DROP && am.selectOffer(selectedAugmentIndex, ctx)) {
+		Sound::instance().play(SoundCue::Choose);
 		dm.clearAugmentPrompt();
 		dm.showLayout();
 		if (gameCleared) {
@@ -328,6 +346,7 @@ void GameManager::handleAugmentSelection(Inputs input) {
 	else {
 		return;
 	}
+	Sound::instance().play(SoundCue::Select);
 	dm.showAugmentPanel(offers, selectedAugmentIndex);
 }
 #pragma endregion
@@ -366,9 +385,14 @@ void GameManager::handleBlockMoved() {
 }
 
 
-void GameManager::handleBlockPlaced() {
+void GameManager::handleBlockPlaced(SoundCue contact) {
+	auto& sound = Sound::instance();
+	const BlockType placedType = bm.getCurrentBlock().getType();
+	const bool giant = placedType == BlockType::GIANT1 || placedType == BlockType::GIANT2 ||
+		placedType == BlockType::GIANT3;
+	sound.play(giant ? SoundCue::Heavy : contact);
 	turnId++;
-	placedBlockTypes[bm.getCurrentBlock().getBlockid()] = bm.getCurrentBlock().getType();
+	placedBlockTypes[bm.getCurrentBlock().getBlockid()] = placedType;
 	ctx.dirtyVoidColumns.fill(true);
 
 	// 0. 블록 고정 직후 증강 처리 (줄 제거 검사 전)
@@ -382,8 +406,10 @@ void GameManager::handleBlockPlaced() {
 	}
 
 	// 1. 먼저 꽉 찬 줄이 있는지 검사하고 삭제
-	int cleared = bm.clearFullLines();
+	bool downgradedReinforced = false;
+	const int cleared = bm.clearFullLines(&downgradedReinforced);
 	if (cleared > 0) {
+		sound.playLineClear(cleared, downgradedReinforced);
 		lines += cleared;
 		score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
 		ctx.dirtyVoidColumns.fill(true);
@@ -401,6 +427,7 @@ void GameManager::handleBlockPlaced() {
 	if (thief.hasPendingTarget()) {
 		const int stolenBlockId = thief.stealTargetBlock(bm);
 		if (stolenBlockId != 0) {
+			sound.play(SoundCue::Thief);
 			placedBlockTypes.erase(stolenBlockId);
 			ctx.dirtyVoidColumns.fill(true);
 		}
@@ -408,7 +435,9 @@ void GameManager::handleBlockPlaced() {
 	// 훔치려는 블럭이 없는 경우 무작위로 블럭을 훔칠지를 결정
 	else {
 		float thiefRate = sm.getCurrentStageData().getThiefRate();
-		thief.tryTargetBlock(thiefRate, bm); // 임시 출현 확률
+		if (thief.tryTargetBlock(thiefRate, bm) != 0) {
+			sound.play(SoundCue::ThiefWarn);
+		}
 	}
 
 	// 2. 새 블록 생성 및 화면 갱신
@@ -426,6 +455,7 @@ void GameManager::handleBlockPlaced() {
 		if (lines >= am.getNextOfferLine()) {
 			const auto& offers = am.rollOffersForStage(sm.getCurrentStageData().getGimmicks());
 			if (!offers.empty()) {
+				sound.play(SoundCue::Offer);
 				selectedAugmentIndex = 0;
 				bm.Pause();
 				dm.showAugmentPanel(offers, selectedAugmentIndex);

@@ -19,4 +19,5 @@ enum class Events
 	ON_THIEF_CANCELLED,   // 예고된 절도가 취소될 때
 	ON_SPAWN_FAILED,      // 블록 생성 위치가 기존 블록과 겹쳐 생성에 실패할 때
 	ON_LINES_IMPORTED,    // 2인 협동에서 상대 줄이 보드에 반입된 직후 (도둑 판정 전)
+	ON_HARD_DROP,        // 하드드롭으로 블록이 고정될 때
 };

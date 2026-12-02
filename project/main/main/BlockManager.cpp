@@ -37,10 +37,11 @@ void BlockManager::resetBlocks() {
 	resetOffBoardBlocks();
 }
 
-int BlockManager::clearFullLines() {
+int BlockManager::clearFullLines(bool* downgradedReinforced) {
 	// 가득찬 줄을 한 번에 지우고 한 번에 내리기
 	array<bool, ROW> fullRows{};
 	int clearedLines = 0;
+	if (downgradedReinforced) *downgradedReinforced = false;
 
 	// 아래쪽 줄부터 확인
 	for (int r = ROW - 1; r >= 0; r--) {
@@ -73,6 +74,7 @@ int BlockManager::clearFullLines() {
 				// 강화칸이면 일반 칸으로 변경
 				if (cell->getIsReinforced()) {
 					cell->setType(CellState::NORMAL);
+					if (downgradedReinforced) *downgradedReinforced = true;
 				}
 				// 일반칸이면 
 				else {
