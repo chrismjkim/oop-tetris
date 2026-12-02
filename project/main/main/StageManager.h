@@ -18,8 +18,8 @@ public:
 	void addNewStage(Stage s);
 	Stage getStageData(int stageNum);
 	Stage getCurrentStageData();
-	bool checkStageCleared(int clearedLines);
-	bool checkGameCleared(int clearedLines) const;
+	bool checkStageCleared(int clearedLines) const;
+	bool checkGameCleared() const;
 	int getCurrentStage() { return currentStage; }
 	int& getCurrentStageRef() { return currentStage; }
 };

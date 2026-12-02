@@ -21,18 +21,11 @@ Stage StageManager::getCurrentStageData() {
 	return stages[currentStage];
 }
 
-bool StageManager::checkStageCleared(int clearedLines) {
-	if (currentStage < 0 || currentStage >= stageCount) {
-		return false;
-	}
-	bool result = clearedLines >= getCurrentStageData().getClearLines(); 
-	if (result && currentStage + 1 < stageCount) {
-		currentStage++;
-	}
-	return result;
+bool StageManager::checkStageCleared(int clearedLines) const {
+	return currentStage >= 0 && currentStage < stageCount &&
+		clearedLines >= stages[currentStage].getClearLines();
 }
 
-bool StageManager::checkGameCleared(int clearedLines) const {
-	return stageCount > 0 && currentStage == stageCount - 1 &&
-		clearedLines >= stages[currentStage].getClearLines();
+bool StageManager::checkGameCleared() const {
+	return stageCount > 0 && currentStage == stageCount - 1;
 }

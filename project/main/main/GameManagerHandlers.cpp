@@ -83,6 +83,7 @@ void GameManager::handleFrameInput(Inputs input) {
 		break;
 	case Inputs::SKIP:
 		em.Publish(Events::ON_STAGE_CLEAR);
+		break;
 	default:
 		break;
 	}
@@ -206,18 +207,10 @@ void GameManager::handleLineCheck(GameEventData data) {
 
 void GameManager::handleStageProgressCheck(const GameEventData& data) {
 	if (gameCleared) return;
-	const bool finalStage = sm.checkGameCleared(lines);
 	if (!sm.checkStageCleared(lines)) return;
-	const Stage stage = sm.getCurrentStageData();
-	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
-	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
-	if (finalStage) {
-		// 마지막 스테이지 증강만 마치고, 보류 중인 턴과 입력은 전부 취소
-		gameCleared = true;
-		em.ClearPendingEvents();
-	}
+
 	em.Publish(Events::ON_STAGE_CLEAR, data);
-	em.Publish(finalStage ? Events::GAME_CLEAR : Events::CHECK_STAGE_PROGRESS, data);
+	em.Publish(Events::CHECK_STAGE_PROGRESS, data);
 }
 
 void GameManager::handleResolveThief() {
@@ -288,7 +281,23 @@ void GameManager::handleLinesCleared(const GameEventData& data) {
 }
 
 void GameManager::handleStageCleared(const GameEventData& data) {
+	if (gameCleared) return;
+
+	const bool finalStage = sm.checkGameCleared();
+	if (finalStage) {
+		// 마지막 스테이지 증강만 마치고, 보류 중인 턴과 입력은 전부 취소
+		gameCleared = true;
+		em.ClearPendingEvents();
+	}
+	else {
+		sm.setCurrentStage(sm.getCurrentStage() + 1);
+		const Stage stage = sm.getCurrentStageData();
+		bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
+		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
+		showHUD();
+	}
 	queueAugmentEffects(Events::ON_STAGE_CLEAR, data);
+	if (finalStage) em.Publish(Events::GAME_CLEAR, data);
 }
 
 void GameManager::handleApplyAugment(const GameEventData& data) {
