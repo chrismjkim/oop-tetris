@@ -15,7 +15,7 @@ public:
 		: delta(std::max(1, delta)) {}
 
 	bool execute(GameContext& ctx) override {
-		ctx.fillerBonusCount += delta;
+		ctx.fillerAmount += delta;
 		return true;
 	}
 

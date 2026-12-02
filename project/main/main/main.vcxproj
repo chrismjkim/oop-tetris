@@ -152,7 +152,6 @@
     <ClInclude Include="EffectFillVoid.h" />
     <ClInclude Include="EffectIncreaseFillerCount.h" />
     <ClInclude Include="EffectModifyRate.h" />
-    <ClInclude Include="EffectReserveNextBagShape.h" />
     <ClInclude Include="EffectSlowFallSpeed.h" />
     <ClInclude Include="EventManager.h" />
     <ClInclude Include="GameContext.h" />

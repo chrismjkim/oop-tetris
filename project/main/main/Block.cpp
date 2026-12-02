@@ -3,10 +3,12 @@
 
 Block::Block() = default;
 
-Block::Block(BlockType type, int blockid) : type(type), blockid(blockid) {
-	auto it = BLOCKMAP.find(type);
+Block::Block(BlockType type, int blockid, bool isGiant)
+	: type(type), blockid(blockid), giant(isGiant) {
+	const auto& blockMap = giant ? GIANT_BLOCKMAP : BLOCKMAP;
+	const auto it = blockMap.find(type);
 
-	if (it != BLOCKMAP.end()) {
+	if (it != blockMap.end()) {
 
 		static constexpr Colors colors[] = {
 			Colors::BLOCK_I, Colors::BLOCK_O, Colors::BLOCK_T, Colors::BLOCK_J,
@@ -14,7 +16,7 @@ Block::Block(BlockType type, int blockid) : type(type), blockid(blockid) {
 		};
 		const int color = static_cast<int>(colors[static_cast<int>(type)]);
 
-		auto arr = it->second;
+		const auto& arr = it->second;
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++)
 			{
@@ -68,9 +70,12 @@ BlockType Block::getType() const {
 	return type;
 }
 
+bool Block::isGiant() const {
+	return giant;
+}
 
 array<array<CellPtr, 4>, 4> Block::rotate90(const array<array<CellPtr, 4>, 4>& src) const {
-	if (type == BlockType::T) {
+	if (type == BlockType::T && !isGiant()) {
 		array<array<CellPtr, 4>, 4> res{};
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 3; j++) {

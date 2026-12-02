@@ -11,9 +11,7 @@ private:
 	int count = 0;
 	int lastBlockId = 0;
 	float reinforceRate = 0.0f;
-	bool hasReservation = false;
-	BlockType reservedFirst = BlockType::I;
-	void clearBag();
+	bool giantEnabled = false;
 	void tryRefill();
 
 public:
@@ -21,13 +19,11 @@ public:
 	SevenBag(const SevenBag&) = delete;
 	// 복사 대입 생성자 방지
 	SevenBag& operator=(const SevenBag&) = delete;
+	void clearBag();
 	void restoreBag();
 	void setReinforceRate(float rate);
+	void setGiantEnabled(bool enabled);
 	void shuffleBag();
-	bool reserveNextFirst(BlockType type);
-	bool hasNextFirstReservation() const;
-	BlockType getNextFirstReservation() const;
-	void clearNextFirstReservation();
 	const Block& top();
 	Block pop();
 };

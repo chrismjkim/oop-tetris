@@ -12,7 +12,6 @@
 #include "EffectFillVoid.h"
 #include "EffectIncreaseFillerCount.h"
 #include "EffectModifyRate.h"
-#include "EffectReserveNextBagShape.h"
 #include "EffectSlowFallSpeed.h"
 
 using std::any_of;
@@ -100,18 +99,6 @@ string AugmentGenerator::blockTypeName(BlockType type) {
 BlockType AugmentGenerator::pickRandomShape(mt19937& rng) {
 	uniform_int_distribution<size_t> dist(0, ALL_SHAPES.size() - 1);
 	return ALL_SHAPES[dist(rng)];
-}
-
-BlockType AugmentGenerator::pickRandomShapeExcluding(mt19937& rng, BlockType exclude) {
-	vector<BlockType> pool;
-	pool.reserve(ALL_SHAPES.size() - 1);
-	for (BlockType shape : ALL_SHAPES) {
-		if (shape != exclude) {
-			pool.push_back(shape);
-		}
-	}
-	uniform_int_distribution<size_t> dist(0, pool.size() - 1);
-	return pool[dist(rng)];
 }
 
 BlockTriggerCondition AugmentGenerator::pickRandomBlockCondition(mt19937& rng) {
@@ -278,33 +265,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		}
 	});
 
-	// 3. 다음 7-bag 첫 자리 예약 (모든 액티브 트리거와 호환, 목표 형태 랜덤 추첨)
-	registerEffectFactory({
-		"eff_reserve_bag",
-		StageGimmick::NONE,
-		false,
-		false,
-		false,
-		12,
-		[](const TriggerFactory& tf, const ITrigger&) {
-			return isActiveCategory(tf.category);
-		},
-		[](mt19937& r, const ITrigger& trg) -> unique_ptr<IEffect> {
-			BlockType targetShape = pickRandomShape(r);
-			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
-				targetShape = pickRandomShapeExcluding(r, bt->getTargetShape());
-			}
-			return make_unique<EffectReserveNextBagShape>(targetShape);
-		},
-		[](const IEffect& eff) -> string {
-			if (const auto* rb = dynamic_cast<const EffectReserveNextBagShape*>(&eff)) {
-				return blockTypeName(rb->getTargetShape()) + " 우선 출고";
-			}
-			return "우선 출고";
-		}
-	});
-
-	// 4. 자동 낙하 감속 (모든 액티브 트리거와 호환)
+	// 3. 자동 낙하 감속 (모든 액티브 트리거와 호환)
 	registerEffectFactory({
 		"eff_slow_fall",
 		StageGimmick::NONE,
@@ -323,7 +284,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		}
 	});
 
-	// 5. 인접 강화 칸 일반화 (강화 기믹 활성 시, 블록 고정 트리거와 호환)
+	// 4. 인접 강화 칸 일반화 (강화 기믹 활성 시, 블록 고정 트리거와 호환)
 	registerEffectFactory({
 		"eff_downgrade_adj_reinforced",
 		StageGimmick::REINFORCED,
@@ -342,7 +303,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		}
 	});
 
-	// 6. 거대 블록 압축 복구 (거대 블록 생성 실패 트리거 전용, 판당 1회)
+	// 5. 거대 블록 압축 복구 (거대 블록 생성 실패 트리거 전용, 판당 1회)
 	registerEffectFactory({
 		"eff_compress_giant",
 		StageGimmick::GIANT_BLOCK,
@@ -361,7 +322,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		}
 	});
 
-	// 7. 도둑 확률 배율 감소 (도둑 기믹 활성 시, 획득 트리거, 판당 1회)
+	// 6. 도둑 확률 배율 감소 (도둑 기믹 활성 시, 획득 트리거, 판당 1회)
 	registerEffectFactory({
 		"eff_rate_thief",
 		StageGimmick::THIEF,
@@ -373,14 +334,14 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
 		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
-			return make_unique<EffectModifyRate>(RateTarget::THIEF_SPAWN, RateModifyOp::MULTIPLY, 0.6f);
+			return make_unique<EffectModifyRate>(RateTarget::THIEF_SPAWN, 0.6f);
 		},
 		[](const IEffect&) -> string {
 			return "도둑 확률 감소";
 		}
 	});
 
-	// 8. 강화 확률 배율 감소 (강화 기믹 활성 시, 획득 트리거, 판당 1회)
+	// 7. 강화 확률 배율 감소 (강화 기믹 활성 시, 획득 트리거, 판당 1회)
 	registerEffectFactory({
 		"eff_rate_reinforce",
 		StageGimmick::REINFORCED,
@@ -392,29 +353,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
 		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
-			return make_unique<EffectModifyRate>(RateTarget::REINFORCE, RateModifyOp::MULTIPLY, 0.7f);
+			return make_unique<EffectModifyRate>(RateTarget::REINFORCE, 0.7f);
 		},
 		[](const IEffect&) -> string {
 			return "강화 확률 감소";
-		}
-	});
-
-	// 9. 거대 블록 포함 확률 조정 (거대 블록 기믹 활성 시, 획득 트리거, 판당 1회)
-	registerEffectFactory({
-		"eff_rate_giant",
-		StageGimmick::GIANT_BLOCK,
-		true,
-		false,
-		false,
-		10,
-		[](const TriggerFactory& tf, const ITrigger&) {
-			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
-		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
-			return make_unique<EffectModifyRate>(RateTarget::GIANT_BAG, RateModifyOp::SET, 0.09f);
-		},
-		[](const IEffect&) -> string {
-			return "거대 확률 감소";
 		}
 	});
 }

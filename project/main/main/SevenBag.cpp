@@ -9,6 +9,10 @@ void SevenBag::setReinforceRate(float rate) {
 	reinforceRate = rate;
 }
 
+void SevenBag::setGiantEnabled(bool enabled) {
+	giantEnabled = enabled;
+}
+
 void SevenBag::clearBag() {
 	while (count > 0) {
 		bag[--count] = Block{};
@@ -28,10 +32,15 @@ void SevenBag::restoreBag() {
 	};
 
 	clearBag();
+	constexpr double giantBagChance = 0.14;
+	int giantIndex = -1;
+	if (giantEnabled && rand() / (RAND_MAX + 1.0) < giantBagChance) {
+		giantIndex = rand() % BAG_SIZE;
+	}
 	// 뒤에서 꺼내므로 복원할 때는 역순으로 채운다.
 	for (int i = BAG_SIZE - 1; i >= 0; --i) {
 		Block& block = bag[count];
-		block = Block(types[i], ++lastBlockId);
+		block = Block(types[i], ++lastBlockId, i == giantIndex);
 
 		if (reinforceRate > 0.0f && rand() / (RAND_MAX + 1.0) < reinforceRate) {
 			array<Cell*, 16> occupiedCells{};
@@ -64,41 +73,10 @@ void SevenBag::shuffleBag() {
 	}
 }
 
-bool SevenBag::reserveNextFirst(BlockType type) {
-	if (hasReservation) {
-		return false;
-	}
-	hasReservation = true;
-	reservedFirst = type;
-	return true;
-}
-
-bool SevenBag::hasNextFirstReservation() const {
-	return hasReservation;
-}
-
-BlockType SevenBag::getNextFirstReservation() const {
-	return reservedFirst;
-}
-
-void SevenBag::clearNextFirstReservation() {
-	hasReservation = false;
-}
-
 void SevenBag::tryRefill() {
 	if (count == 0) {
 		restoreBag();
 		shuffleBag();
-		if (hasReservation) {
-			// pop()은 bag[count - 1]부터 꺼내므로 예약된 형태를 맨 끝 인덱스에 배치한다.
-			for (int i = 0; i < count; ++i) {
-				if (bag[i].getType() == reservedFirst) {
-					swap(bag[i], bag[count - 1]);
-					break;
-				}
-			}
-			hasReservation = false;
-		}
 	}
 }
 

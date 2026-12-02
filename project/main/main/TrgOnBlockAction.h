@@ -5,11 +5,12 @@
 
 enum class BlockTriggerCondition
 {
-	PLACE,
-	COMPLETE_DESTROY,
-	HOLD,
+	PLACE,			  // 블럭 설치 시
+	COMPLETE_DESTROY, // 블럭 파괴 시
+	HOLD,			  // 블럭 홀드 시
 };
 
+// 블럭의 조건과 관련해서 발동하는 트리거
 class TrgOnBlockAction : public ITrigger
 {
 private:

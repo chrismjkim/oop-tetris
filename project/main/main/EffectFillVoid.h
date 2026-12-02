@@ -73,7 +73,7 @@ public:
 	bool execute(GameContext& ctx) override {
 		flushVoidFlags(ctx);
 
-		const int targetCount = baseFillCount + std::max(0, ctx.fillerBonusCount);
+		const int targetCount = baseFillCount + std::max(0, ctx.fillerAmount);
 		std::vector<std::pair<int, int>> selected;
 		selected.reserve(targetCount);
 

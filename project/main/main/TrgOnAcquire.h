@@ -1,10 +1,11 @@
 #pragma once
 #include "ITrigger.h"
 
+// 증강을 획득 시 발동하는 트리거
 class TrgOnAcquire : public ITrigger
 {
 private:
-	bool triggered = false;
+	bool triggered = false; // 이미 획득했는가(이미 trigger되었는가)
 	string desc;
 
 public:

@@ -52,7 +52,7 @@ public:
 	bool moveLeft();
 	bool moveRight();
 	bool rotateBlock();
-	bool holdBlock();
+	bool holdBlock(bool allowGiantHold = false);
 	bool dropBlock();
 	bool isGameOver();
 	Block& getCurrentBlock() { return currentBlock; }

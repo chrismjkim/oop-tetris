@@ -74,7 +74,9 @@ void GameManager::updateStageProgress() {
 			return;
 		}
 		gameCleared = finalStageCleared;
-		bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
+		const Stage stage = sm.getCurrentStageData();
+		bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
+		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 		am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
 	}
 }
@@ -167,7 +169,9 @@ bool GameManager::prepareGame() {
 	ctx.event = AugmentEventData{};
 
 	sm.setCurrentStage(dm.showKeys(4) - 1);
-	bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
+	const Stage stage = sm.getCurrentStageData();
+	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
+	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 	dm.showLayout();
 	showHUD();
 

@@ -135,9 +135,6 @@
     <ClInclude Include="EffectModifyRate.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="EffectReserveNextBagShape.h">
-      <Filter>헤더 파일\Augments\Effects</Filter>
-    </ClInclude>
     <ClInclude Include="EffectSlowFallSpeed.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>

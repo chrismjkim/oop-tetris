@@ -100,7 +100,6 @@ public:
 
 	// 절차적 파라미터 추첨 헬퍼
 	static BlockType pickRandomShape(mt19937& rng);
-	static BlockType pickRandomShapeExcluding(mt19937& rng, BlockType exclude);
 	static BlockTriggerCondition pickRandomBlockCondition(mt19937& rng);
 
 	// Trigger 풀 × Effect 풀에서 랜덤 조합 증강 1개 생성 (실패 시 isValid() == false)

@@ -1,6 +1,7 @@
 #pragma once
 #include "ITrigger.h"
 
+// 특정 이벤트에서 발동하는 트리거
 class TrgOnEvent : public ITrigger
 {
 private:

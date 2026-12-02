@@ -23,7 +23,6 @@ void BlockManager::resetOffBoardBlocks() {
 	ghostBlock = Block{};
 	pendingSpawn = Block{};
 	holdLockedBlockId = 0;
-	sevenBag.clearNextFirstReservation();
 }
 
 bool BlockManager::isInside(const int row, const int col, const int i, const int j) const {
@@ -34,6 +33,7 @@ bool BlockManager::isInside(const int row, const int col, const int i, const int
 void BlockManager::resetBlocks() {
 	cellList = {};
 	currentBlock = Block{};
+	sevenBag.clearBag();
 	resetOffBoardBlocks();
 }
 
@@ -186,7 +186,11 @@ bool BlockManager::moveBlock(int dr, int dc) {
 	return true;
 }
 
-bool BlockManager::holdBlock() {
+bool BlockManager::holdBlock(bool allowGiantHold) {
+	if (currentBlock.isGiant() && !allowGiantHold) {
+		return false;
+	}
+
 	if (currentBlock.getBlockid() == holdLockedBlockId) {
 		return false;
 	}

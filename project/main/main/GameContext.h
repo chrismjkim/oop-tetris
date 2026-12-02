@@ -46,6 +46,7 @@ struct AugmentEventData
 	int fillerColor = static_cast<int>(Colors::GRAY);
 };
 
+// GameManager와 증강이 공유하는 게임 상태와 현재 이벤트 정보
 struct GameContext
 {
 	int& score;
@@ -61,24 +62,19 @@ struct GameContext
 	array<bool, Util::MAXBOARDCOL> dirtyVoidColumns{};
 
 	// 충전재 관련 상태
-	int fillerBonusCount = 0;
+	int fillerAmount = 0; // 충전재 발동 당 충전량
 	bool hasFillerAugment = false;
-
-	// 7-bag 다음 바구니 첫 자리 예약 상태
-	bool hasNextBagReservation = false;
-	BlockType reservedNextBagFirst = BlockType::I;
 
 	// 자동 낙하 속도 감속(냉각) 상태
 	int cooledPiecesRemaining = 0;
 	float cooledSpeedMultiplier = 0.8f;
 
 	// 확률 조정 지속 효과 상태
-	float thiefRateMultiplier = 1.0f;
-	float reinforceRateMultiplier = 1.0f;
-	float giantBagRate = 0.14f;
+	float thiefRateMultiplier = 1.0f;      // 도둑 출현률 변화
+	float reinforceRateMultiplier = 1.0f;  // 강화블럭 출현률 변화
 
 	// 거대 블록 생성 실패 압축 상태
-	bool emergencyCompressionUsed = false;
+	bool emergencyCompressionUsed = false; // 
 	Block compressedSpawnBlock{};
 
 	// 현재 이벤트 페이로드
@@ -101,15 +97,12 @@ struct GameContext
 			row.fill(false);
 		}
 		dirtyVoidColumns.fill(true);
-		fillerBonusCount = 0;
+		fillerAmount = 0;
 		hasFillerAugment = false;
-		hasNextBagReservation = false;
-		reservedNextBagFirst = BlockType::I;
 		cooledPiecesRemaining = 0;
 		cooledSpeedMultiplier = 0.8f;
 		thiefRateMultiplier = 1.0f;
 		reinforceRateMultiplier = 1.0f;
-		giantBagRate = 0.14f;
 		emergencyCompressionUsed = false;
 		compressedSpawnBlock = Block{};
 		event = AugmentEventData{};
