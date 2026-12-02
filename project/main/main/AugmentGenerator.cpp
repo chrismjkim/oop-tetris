@@ -5,14 +5,21 @@
 
 #include "TrgOnAcquire.h"
 #include "TrgOnBlockAction.h"
+#include "TrgOnBoardFull.h"
+#include "TrgOnMultiLineClear.h"
 #include "TrgOnStageGimmick.h"
 
 #include "EffectCompressGiantBlock.h"
+#include "EffectCoolant.h"
 #include "EffectDowngradeAdjacentReinforced.h"
+#include "EffectDowngradeRandomReinforced.h"
+#include "EffectEncoreBlock.h"
 #include "EffectFillVoid.h"
 #include "EffectIncreaseFillerCount.h"
 #include "EffectModifyRate.h"
 #include "EffectSlowFallSpeed.h"
+#include "EffectSlowNextPieceOnce.h"
+#include "EffectSoftener.h"
 
 using std::any_of;
 using std::array;
@@ -213,6 +220,33 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 			return "줄 반입";
 		}
 	});
+
+	// 4. 기획서 추가 트리거 (2줄 이상 동시 제거, 보드 70% 이상 점유)
+	registerTriggerFactory({
+		"trg_multi_line_clear",
+		StageGimmick::NONE,
+		TriggerCategory::ACTIVE_GENERAL,
+		10,
+		[](mt19937&) -> unique_ptr<ITrigger> {
+			return make_unique<TrgOnMultiLineClear>(2);
+		},
+		[](const ITrigger&) -> string {
+			return "2줄 이상 제거";
+		}
+	});
+
+	registerTriggerFactory({
+		"trg_board_high",
+		StageGimmick::NONE,
+		TriggerCategory::ACTIVE_GENERAL,
+		8,
+		[](mt19937&) -> unique_ptr<ITrigger> {
+			return make_unique<TrgOnBoardFull>(70);
+		},
+		[](const ITrigger&) -> string {
+			return "보드 70% 이상";
+		}
+	});
 }
 
 void AugmentGenerator::registerDefaultEffectPool() {
@@ -357,6 +391,194 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		},
 		[](const IEffect&) -> string {
 			return "강화 확률 감소";
+		}
+	});
+
+	// --- 기획서(game_design.html) 추가 증강 ---
+
+	// 8. 보너스 지급: 한 번에 2줄 이상 제거할 때마다 충전재 발동
+	registerEffectFactory({
+		"eff_bonus_fill",
+		StageGimmick::NONE,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.id == "trg_multi_line_clear";
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectFillVoid>(VoidFillScope::ALL_BOARD, 1);
+		},
+		[](const IEffect&) -> string {
+			return "보너스 지급";
+		}
+	});
+
+	// 9. 냉각제: 블록의 자동 낙하 속도 30% 감소
+	registerEffectFactory({
+		"eff_coolant",
+		StageGimmick::NONE,
+		true,
+		false,
+		false,
+		12,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectCoolant>(0.7f);
+		},
+		[](const IEffect&) -> string {
+			return "냉각제";
+		}
+	});
+
+	// 10. CCTV 설치: 도둑 출현 확률 30% 감소 (곱연산)
+	registerEffectFactory({
+		"eff_cctv",
+		StageGimmick::THIEF,
+		false,
+		true,
+		false,
+		12,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectModifyRate>(RateTarget::THIEF_SPAWN, 0.7f);
+		},
+		[](const IEffect&) -> string {
+			return "CCTV 설치";
+		}
+	});
+
+	// 11. 패닉하지 않기: 보드의 70% 이상이 차 있으면 자동 낙하 속도 50% 감소
+	registerEffectFactory({
+		"eff_panic_slow",
+		StageGimmick::NONE,
+		true,
+		false,
+		false,
+		14,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.id == "trg_board_high";
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectSlowFallSpeed>(1, 0.5f);
+		},
+		[](const IEffect&) -> string {
+			return "패닉하지 않기";
+		}
+	});
+
+	// 12. 유연한 공정: 지정 블록 홀드 시 일반 충전재 1회 발동
+	registerEffectFactory({
+		"eff_flexible_process",
+		StageGimmick::NONE,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory&, const ITrigger& trg) {
+			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
+				return bt->getCondition() == BlockTriggerCondition::HOLD;
+			}
+			return false;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectFillVoid>(VoidFillScope::ALL_BOARD, 1);
+		},
+		[](const IEffect&) -> string {
+			return "유연한 공정";
+		}
+	});
+
+	// 13. 천천히 꾸준히: 지정 블록 완전 파괴 시 다음 블록 낙하 속도 50% 감소 (줄 제거당 1회)
+	registerEffectFactory({
+		"eff_slow_steady",
+		StageGimmick::NONE,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory&, const ITrigger& trg) {
+			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
+				return bt->getCondition() == BlockTriggerCondition::COMPLETE_DESTROY;
+			}
+			return false;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectSlowNextPieceOnce>(0.5f);
+		},
+		[](const IEffect&) -> string {
+			return "천천히 꾸준히";
+		}
+	});
+
+	// 14. 연화제: 지정 블록 설치 시 줄 제거 전에 인접한 블록의 강화 칸을 일반 칸으로 변경
+	registerEffectFactory({
+		"eff_softener",
+		StageGimmick::REINFORCED,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory&, const ITrigger& trg) {
+			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
+				return bt->getCondition() == BlockTriggerCondition::PLACE;
+			}
+			return false;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectSoftener>();
+		},
+		[](const IEffect&) -> string {
+			return "연화제";
+		}
+	});
+
+	// 15. 앵콜: 지정 블록 설치 시 10% 확률로 같은 형태 블록이 바로 다음에 한 번 더 등장
+	registerEffectFactory({
+		"eff_encore",
+		StageGimmick::NONE,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory&, const ITrigger& trg) {
+			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
+				return bt->getCondition() == BlockTriggerCondition::PLACE;
+			}
+			return false;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectEncoreBlock>(0.10f);
+		},
+		[](const IEffect&) -> string {
+			return "앵콜";
+		}
+	});
+
+	// 16. 갈 때도 예술로: 지정 블록 완전 파괴 시 무작위 강화 칸 3개를 일반 칸으로 변경
+	registerEffectFactory({
+		"eff_artful_exit",
+		StageGimmick::REINFORCED,
+		false,
+		false,
+		false,
+		14,
+		[](const TriggerFactory&, const ITrigger& trg) {
+			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
+				return bt->getCondition() == BlockTriggerCondition::COMPLETE_DESTROY;
+			}
+			return false;
+		},
+		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectDowngradeRandomReinforced>(3);
+		},
+		[](const IEffect&) -> string {
+			return "갈 때도 예술로";
 		}
 	});
 }

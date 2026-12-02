@@ -6,6 +6,8 @@
 
 #include "EffectFillVoid.h"
 #include "TrgOnBlockAction.h"
+#include "TrgOnBoardFull.h"
+#include "TrgOnMultiLineClear.h"
 #include "TrgOnStageGimmick.h"
 
 struct AugmentCardInfo {
@@ -28,6 +30,18 @@ static constexpr std::array<AugmentCardInfo, 7> cardInfo{{
 static constexpr AugmentCardInfo importedFillInfo{
 	"eff_fill_void", L"반입 공극 충전", L"상대 줄 반입 시", L"반입 줄 공극 1칸 채움"
 };
+
+static constexpr std::array<AugmentCardInfo, 9> additionalCardInfo{{
+	{ "eff_bonus_fill", L"보너스 지급", L"한 번에 2줄 이상 제거", L"충전재 1회 발동" },
+	{ "eff_coolant", L"냉각제", L"자동 낙하 속도", L"30% 감소" },
+	{ "eff_cctv", L"CCTV 설치", L"도둑 출현 확률", L"30% 감소 (곱연산)" },
+	{ "eff_panic_slow", L"패닉하지 않기", L"보드 70% 이상 시", L"자동 낙하 50% 감소" },
+	{ "eff_flexible_process", L"유연한 공정", L"", L"일반 충전재 1회 발동" },
+	{ "eff_slow_steady", L"천천히 꾸준히", L"", L"다음 1개 낙하 50% 감소" },
+	{ "eff_softener", L"연화제", L"", L"인접 강화 칸 일반화" },
+	{ "eff_encore", L"앵콜", L"", L"10%로 같은 블록 등장" },
+	{ "eff_artful_exit", L"갈 때도 예술로", L"", L"무작위 강화 3칸 약화" },
+}};
 
 static char getBlockLetter(BlockType type) {
 	switch (type) {
@@ -59,19 +73,33 @@ static std::wstring_view getCardTriggerLine(const ITrigger& trigger) {
 		case GimmickTriggerType::LINES_IMPORTED: return L"상대 줄 반입 시";
 		}
 	}
+	if (dynamic_cast<const TrgOnMultiLineClear*>(&trigger) != nullptr) {
+		return L"한 번에 2줄 이상 제거";
+	}
+	if (dynamic_cast<const TrgOnBoardFull*>(&trigger) != nullptr) {
+		return L"보드 70% 이상 점유 시";
+	}
 	return L"발동 시";
 }
 
 std::optional<std::array<std::wstring, 3>> makeAugmentCardText(
 	std::string_view effectId, const ITrigger& trigger, const IEffect& effect) {
-	const auto entry = std::find_if(cardInfo.begin(), cardInfo.end(), [effectId](const AugmentCardInfo& info) {
-		return info.effectId == effectId;
+	const AugmentCardInfo* info = nullptr;
+	const auto entry = std::find_if(cardInfo.begin(), cardInfo.end(), [effectId](const AugmentCardInfo& item) {
+		return item.effectId == effectId;
 	});
-	if (entry == cardInfo.end()) {
-		return std::nullopt;
+	if (entry != cardInfo.end()) {
+		info = &*entry;
 	}
-
-	const AugmentCardInfo* info = &*entry;
+	else {
+		const auto extra = std::find_if(additionalCardInfo.begin(), additionalCardInfo.end(), [effectId](const AugmentCardInfo& item) {
+			return item.effectId == effectId;
+		});
+		if (extra == additionalCardInfo.end()) {
+			return std::nullopt;
+		}
+		info = &*extra;
+	}
 	if (const auto* fill = dynamic_cast<const EffectFillVoid*>(&effect);
 		fill != nullptr && fill->getScope() == VoidFillScope::IMPORTED_ROWS) {
 		info = &importedFillInfo;

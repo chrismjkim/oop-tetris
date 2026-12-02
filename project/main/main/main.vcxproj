@@ -159,11 +159,16 @@
     <ClInclude Include="CutScene.h" />
     <ClInclude Include="CutSceneArt.h" />
     <ClInclude Include="EffectCompressGiantBlock.h" />
+    <ClInclude Include="EffectCoolant.h" />
     <ClInclude Include="EffectDowngradeAdjacentReinforced.h" />
+    <ClInclude Include="EffectDowngradeRandomReinforced.h" />
+    <ClInclude Include="EffectEncoreBlock.h" />
     <ClInclude Include="EffectFillVoid.h" />
     <ClInclude Include="EffectIncreaseFillerCount.h" />
     <ClInclude Include="EffectModifyRate.h" />
     <ClInclude Include="EffectSlowFallSpeed.h" />
+    <ClInclude Include="EffectSlowNextPieceOnce.h" />
+    <ClInclude Include="EffectSoftener.h" />
     <ClInclude Include="EventManager.h" />
     <ClInclude Include="Events.h" />
     <ClInclude Include="GameContext.h" />
@@ -186,7 +191,9 @@
     <ClInclude Include="Thief.h" />
     <ClInclude Include="TrgOnAcquire.h" />
     <ClInclude Include="TrgOnBlockAction.h" />
+    <ClInclude Include="TrgOnBoardFull.h" />
     <ClInclude Include="TrgOnEvent.h" />
+    <ClInclude Include="TrgOnMultiLineClear.h" />
     <ClInclude Include="TrgOnStageGimmick.h" />
     <ClInclude Include="Util.h" />
   </ItemGroup>

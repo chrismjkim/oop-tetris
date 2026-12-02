@@ -105,6 +105,12 @@
     <ClInclude Include="TrgOnBlockAction.h">
       <Filter>헤더 파일\Augments\Triggers</Filter>
     </ClInclude>
+    <ClInclude Include="TrgOnBoardFull.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="TrgOnMultiLineClear.h">
+      <Filter>헤더 파일\Augments\Triggers</Filter>
+    </ClInclude>
     <ClInclude Include="TrgOnStageGimmick.h">
       <Filter>헤더 파일\Augments\Triggers</Filter>
     </ClInclude>
@@ -123,7 +129,16 @@
     <ClInclude Include="EffectCompressGiantBlock.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
+    <ClInclude Include="EffectCoolant.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
     <ClInclude Include="EffectDowngradeAdjacentReinforced.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectDowngradeRandomReinforced.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectEncoreBlock.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
     <ClInclude Include="EffectFillVoid.h">
@@ -136,6 +151,12 @@
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
     <ClInclude Include="EffectSlowFallSpeed.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectSlowNextPieceOnce.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectSoftener.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>
     <ClInclude Include="SevenBag.h">
