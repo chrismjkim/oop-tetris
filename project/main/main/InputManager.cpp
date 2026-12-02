@@ -10,6 +10,9 @@ Inputs InputManager::checkInput() {
 	}
 
 	const int key = _getch();
+	if (key == 'm' || key == 'M') {
+		return Inputs::TOGGLE_MUSIC;
+	}
 	if (key == 0 || key == 224) {
 		switch (static_cast<KeyCode>(_getch())) {
 		case KeyCode::ARROW_LEFT: return Inputs::LEFT;
@@ -56,10 +59,11 @@ void InputManager::processInput(Inputs input, BlockManager& bm, EventManager& em
 		break;
 	case Inputs::DROP:
 		if (bm.dropBlock()) {
-			em.Publish(Events::ON_PLACE);
+			em.Publish(Events::ON_HARD_DROP);
 		}
 		break;
 	case Inputs::HOLD:
+	case Inputs::TOGGLE_MUSIC:
 	case Inputs::RESTART:
 	case Inputs::QUIT:
 	case Inputs::NONE:

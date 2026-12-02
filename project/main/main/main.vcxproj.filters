@@ -159,6 +159,24 @@
     <ClInclude Include="EventManager.h">
       <Filter>헤더 파일\Managers</Filter>
     </ClInclude>
+    <ClInclude Include="Events.h">
+      <Filter>헤더 파일\Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="Inputs.h">
+      <Filter>헤더 파일\Constants</Filter>
+    </ClInclude>
+    <ClInclude Include="IEffect.h">
+      <Filter>헤더 파일\Augments\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Sound.h">
+      <Filter>헤더 파일\Managers</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundDesign.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundResources.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -188,12 +206,6 @@
     <ClCompile Include="Cell.cpp">
       <Filter>소스 파일\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Events.h">
-      <Filter>헤더 파일\Constants</Filter>
-    </ClCompile>
-    <ClCompile Include="Inputs.h">
-      <Filter>헤더 파일\Constants</Filter>
-    </ClCompile>
     <ClCompile Include="AugmentCardInfo.cpp">
       <Filter>소스 파일\Augments</Filter>
     </ClCompile>
@@ -202,9 +214,6 @@
     </ClCompile>
     <ClCompile Include="AugmentManager.cpp">
       <Filter>소스 파일\Managers</Filter>
-    </ClCompile>
-    <ClCompile Include="IEffect.h">
-      <Filter>헤더 파일\Augments\Effects</Filter>
     </ClCompile>
     <ClCompile Include="SevenBag.cpp">
       <Filter>소스 파일</Filter>
@@ -218,9 +227,18 @@
     <ClCompile Include="EventManager.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Sound.cpp">
+      <Filter>소스 파일\Managers</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundDesign.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="main.rc">
+      <Filter>리소스 파일</Filter>
+    </ResourceCompile>
+    <ResourceCompile Include="SoundAssets.rc">
       <Filter>리소스 파일</Filter>
     </ResourceCompile>
   </ItemGroup>

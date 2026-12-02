@@ -60,7 +60,7 @@ public:
 	const Block& getHeldBlock() const;
 	const Block& getNextBlock();
 	const Block& getGhostBlock();
-	int clearFullLines();
+	int clearFullLines(bool* downgradedReinforced = nullptr);
 	SevenBag& getSevenBag() { return sevenBag; }
 	Block& getPendingSpawn() { return pendingSpawn; }
 };

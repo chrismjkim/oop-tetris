@@ -11,4 +11,5 @@ enum class Inputs
 	HOLD,
 	RESTART,
 	QUIT,
+	TOGGLE_MUSIC,
 };

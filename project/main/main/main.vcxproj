@@ -134,6 +134,17 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalDependencies>ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Augment.h" />
     <ClInclude Include="AugmentGenerator.h" />
@@ -155,14 +166,20 @@
     <ClInclude Include="EffectReserveNextBagShape.h" />
     <ClInclude Include="EffectSlowFallSpeed.h" />
     <ClInclude Include="EventManager.h" />
+    <ClInclude Include="Events.h" />
     <ClInclude Include="GameContext.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="DisplayManager.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="Inputs.h" />
+    <ClInclude Include="IEffect.h" />
     <ClInclude Include="ITrigger.h" />
     <ClInclude Include="KeyCode.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SevenBag.h" />
+    <ClInclude Include="Sound.h" />
+    <ClInclude Include="SoundDesign.h" />
+    <ClInclude Include="SoundResources.h" />
     <ClInclude Include="Stage.h" />
     <ClInclude Include="StageArt.h" />
     <ClInclude Include="StageGimmick.h" />
@@ -183,20 +200,20 @@
     <ClCompile Include="BoardManager.cpp" />
     <ClCompile Include="Cell.cpp" />
     <ClCompile Include="EventManager.cpp" />
-    <ClCompile Include="Events.h" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="DisplayManager.cpp" />
-    <ClCompile Include="IEffect.h" />
     <ClCompile Include="InputManager.cpp" />
-    <ClCompile Include="Inputs.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SevenBag.cpp" />
+    <ClCompile Include="Sound.cpp" />
+    <ClCompile Include="SoundDesign.cpp" />
     <ClCompile Include="Stage.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="Thief.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="main.rc" />
+    <ResourceCompile Include="SoundAssets.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
