@@ -2,13 +2,9 @@
 #include <stdlib.h>
 
 #include "Util.h"
-#include <iostream>
 #include <Windows.h>
 #include <string>
 #include <utility>
-
-using std::cout;
-using std::endl;
 
 void BlockManager::Pause() {
 	paused = true;
@@ -37,6 +33,7 @@ bool BlockManager::isInside(const int row, const int col, const int i, const int
 
 void BlockManager::resetBlocks() {
 	cellList = {};
+	currentBlock = Block{};
 	resetOffBoardBlocks();
 }
 
@@ -102,8 +99,11 @@ void BlockManager::setCell(int r, int c, const CellPtr& cell) {
 	if (isInside(r, c, 0, 0)) cellList[r][c] = cell;
 }
 
-Block BlockManager::make_new_block() {
-	
+void BlockManager::makeNewBlock() {
+	currentBlock = takeNextBlock();
+}
+
+Block BlockManager::takeNextBlock() {
 	if (pendingSpawn.getBlockid() != 0) {
 		return std::exchange(pendingSpawn, emptyBlock);
 	}
@@ -160,7 +160,7 @@ bool BlockManager::canPlace(Block& block) const {
 }
 
 
-bool BlockManager::moveBlock(Block& currentBlock, int dr, int dc) {
+bool BlockManager::moveBlock(int dr, int dc) {
 	const int r = currentBlock.getRow();
 	const int c = currentBlock.getCol();
 
@@ -186,14 +186,14 @@ bool BlockManager::moveBlock(Block& currentBlock, int dr, int dc) {
 	return true;
 }
 
-bool BlockManager::holdBlock(Block& currentBlock) {
+bool BlockManager::holdBlock() {
 	if (currentBlock.getBlockid() == holdLockedBlockId) {
 		return false;
 	}
 
 	const bool firstHold = heldBlock.getBlockid() == 0;
 	if (firstHold && pendingSpawn.getBlockid() == 0) {
-		pendingSpawn = make_new_block();
+		pendingSpawn = takeNextBlock();
 	}
 	Block incoming = firstHold ? pendingSpawn : heldBlock;
 	removeBlock(currentBlock);
@@ -213,9 +213,9 @@ bool BlockManager::holdBlock(Block& currentBlock) {
 	return true;
 }
 
-bool BlockManager::dropBlock(Block& currentBlock) {
+bool BlockManager::dropBlock() {
     const int distance = ghostBlock.getRow() - currentBlock.getRow();
-    return moveBlock(currentBlock, distance, 0);
+    return moveBlock(distance, 0);
 }
 
 // 다음 블럭을 설치할 수 없으면 게임오버
@@ -224,7 +224,8 @@ bool BlockManager::isGameOver() {
 	return !canPlace(nextBlock);
 }
 
-void BlockManager::calculateGhostBlock(Block& block) {
+void BlockManager::calculateGhostBlock() {
+	const Block& block = currentBlock;
 	ghostBlock = block;
 	if (block.getBlockid() == 0) {
 		return;
@@ -264,27 +265,23 @@ const Block& BlockManager::getNextBlock() {
 }
 
 // 기존 함수들은 한 줄로 연결
-bool BlockManager::moveDown(Block& currentBlock) { return moveBlock(currentBlock, 1, 0); }
-bool BlockManager::moveLeft(Block& currentBlock) { return moveBlock(currentBlock, 0, -1); }
-bool BlockManager::moveRight(Block& currentBlock) { return moveBlock(currentBlock, 0, 1); }
+bool BlockManager::moveDown() { return moveBlock(1, 0); }
+bool BlockManager::moveLeft() { return moveBlock(0, -1); }
+bool BlockManager::moveRight() { return moveBlock(0, 1); }
 
-bool BlockManager::rotateBlock(Block& currentBlock) {
-	// 1. O(네모) 블록은 회전할 필요 없음
-	if (currentBlock.getType() == BlockType::O) {
-		return false;
-	}
+bool BlockManager::rotateBlock() {
 
 	const int r = currentBlock.getRow();
 	const int c = currentBlock.getCol();
 
-	// 2. 보드에서 현재 블록 지우기
+	// 1. 보드에서 현재 블록 지우기
 	removeBlock(currentBlock);
 
-	// 3. 기존 Block::rotate90()을 호출해 회전된 모양 미리 계산 (원본은 아직 안 바뀜!)
+	// 2. 기존 Block::rotate90()을 호출해 회전된 모양 미리 계산 (원본은 아직 안 바뀜!)
 	auto& currentCells = currentBlock.getCells();
 	auto rotatedCells = currentBlock.rotate90(currentCells);
 
-	// 4. 회전된 모양이 벽이나 다른 블록과 부딪히는지 검사
+	// 3. 회전된 모양이 벽이나 다른 블록과 부딪히는지 검사
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (rotatedCells[i][j] != nullptr) {
@@ -296,7 +293,7 @@ bool BlockManager::rotateBlock(Block& currentBlock) {
 		}
 	}
 
-	// 5. 안 부딪히면 실제 블록 배열에 회전 결과 덮어쓰고 보드에 그리기
+	// 4. 안 부딪히면 실제 블록 배열에 회전 결과 덮어쓰고 보드에 그리기
 	currentCells = rotatedCells;
 	appendBlock(currentBlock);
 	return true;

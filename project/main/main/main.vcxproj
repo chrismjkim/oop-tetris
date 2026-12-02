@@ -154,6 +154,7 @@
     <ClInclude Include="EffectModifyRate.h" />
     <ClInclude Include="EffectReserveNextBagShape.h" />
     <ClInclude Include="EffectSlowFallSpeed.h" />
+    <ClInclude Include="EventManager.h" />
     <ClInclude Include="GameContext.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="DisplayManager.h" />
@@ -181,6 +182,7 @@
     <ClCompile Include="BlockManager.cpp" />
     <ClCompile Include="BoardManager.cpp" />
     <ClCompile Include="Cell.cpp" />
+    <ClCompile Include="EventManager.cpp" />
     <ClCompile Include="Events.h" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="DisplayManager.cpp" />

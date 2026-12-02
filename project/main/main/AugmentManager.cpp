@@ -98,6 +98,7 @@ bool AugmentManager::addRandomGimmickAug(StageGimmick gimmick, GameContext& ctx)
 void AugmentManager::clearAug() {
 	currentAug.clear();
 	pendingOffers.clear();
+	nextOfferLine = augmentOfferInterval;
 }
 
 void AugmentManager::clearGimmickAugs(StageGimmick gimmick) {

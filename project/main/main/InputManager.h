@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "BlockManager.h"
+#include "EventManager.h"
 #include "Events.h"
 #include "Inputs.h"
 #include <queue>
@@ -14,7 +15,7 @@ private:
 public:
 	InputManager();
 	Inputs checkInput();
-	void processInput(Inputs input, BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue);
+	void processInput(Inputs input, BlockManager& bm, EventManager& em);
 	void ToggleInput(bool can) { canInput = can; }
 };
 

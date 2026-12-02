@@ -156,6 +156,9 @@
     <ClInclude Include="Thief.h">
       <Filter>헤더 파일\Objects</Filter>
     </ClInclude>
+    <ClInclude Include="EventManager.h">
+      <Filter>헤더 파일\Managers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -210,6 +213,9 @@
       <Filter>소스 파일\Managers</Filter>
     </ClCompile>
     <ClCompile Include="Thief.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="EventManager.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>

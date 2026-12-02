@@ -8,6 +8,7 @@ enum class KeyCode : int
 	D = 'd',
 
 	C = 'c',
+	R = 'r',
 
 	J = 'j',
 	K = 'k',

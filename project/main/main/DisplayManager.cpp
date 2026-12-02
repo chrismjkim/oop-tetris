@@ -10,8 +10,6 @@
 #include <conio.h>
 
 using std::cin;
-using std::cout;
-using std::endl;
 using std::string;
 using std::wstring;
 using std::to_wstring;
@@ -95,23 +93,23 @@ void DisplayManager::resetab_xy() {
 }
 
 void DisplayManager::showLogo() {
-	const string logo[] = {
-	"┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓",
-	"┃  ◆◆◆   ◆◆◆   ◆◆◆    ◆◆     ◆   ◆◆◆           ┃",
-	"┃   ◆    ◆      ◆     ◆ ◆    ◆   ◆             ┃",
-	"┃   ◆    ◆◆◆    ◆     ◆◆     ◆     ◆           ┃",
-	"┃   ◆    ◆      ◆     ◆ ◆    ◆      ◆          ┃",
-	"┃   ◆    ◆◆◆    ◆     ◆  ◆   ◆   ◆◆◆           ┃",
-	"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\0"
+	const wstring logo[] = {
+	L"┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓",
+	L"┃  ◆◆◆   ◆◆◆   ◆◆◆    ◆◆     ◆   ◆◆◆           ┃",
+	L"┃   ◆    ◆      ◆     ◆ ◆    ◆   ◆             ┃",
+	L"┃   ◆    ◆◆◆    ◆     ◆◆     ◆     ◆           ┃",
+	L"┃   ◆    ◆      ◆     ◆ ◆    ◆      ◆          ┃",
+	L"┃   ◆    ◆◆◆    ◆     ◆  ◆   ◆   ◆◆◆           ┃",
+	L"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
 	};
 
 	for (int i = 0; i < 7; i++) {
 		gotoxy(13, 3 + i);
-		cout << logo[i] << endl;
+		writeConsoleText(logo[i] + L"\r\n");
 		Sleep(100);
 	}
 	gotoxy(28, 20);
-	cout << "Please Press Any Key." << endl;
+	writeConsoleText(L"Please Press Any Key.\r\n");
 
 	while (true) {
 		if (_kbhit())
@@ -318,26 +316,26 @@ void DisplayManager::showControls() {
 int DisplayManager::showKeys(int maxLevel) {
 	int in = 0;
 	setTextColor(Colors::GRAY);
-	const string ip[] = {
-		"┏━━━━━━━━━<GAME KEY>━━━━━━━━━┓",
-		"┃ UP   : Rotate Block        ┃",
-		"┃ DOWN : Move One-Step Down  ┃",
-		"┃ SPACE: Move Bottom Down    ┃",
-		"┃ LEFT : Move Left           ┃",
-		"┃ RIGHT: Move Right          ┃",
-		"┃ C    : Hold Block          ┃",
-		"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+	const wstring ip[] = {
+		L"┏━━━━━━━━━<GAME KEY>━━━━━━━━━┓",
+		L"┃ UP   : Rotate Block        ┃",
+		L"┃ DOWN : Move One-Step Down  ┃",
+		L"┃ SPACE: Move Bottom Down    ┃",
+		L"┃ LEFT : Move Left           ┃",
+		L"┃ RIGHT: Move Right          ┃",
+		L"┃ C    : Hold Block          ┃",
+		L"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
 	};
 
 	int row = 7;
 	for (const auto& line : ip) {
 		gotoxy(10, row++);
-		cout << line << endl;
+		writeConsoleText(line + L"\r\n");
 		Sleep(10);
 	}
 	while (in < 1 || in > maxLevel) {
 		gotoxy(10, 3);
-		cout << "Select Start level[1-" << maxLevel << "]:       \b\b\b\b\b\b\b";
+		writeConsoleText(L"Select Start level[1-" + to_wstring(maxLevel) + L"]:       \b\b\b\b\b\b\b");
 		cin >> in;
 	}
 	system("cls");
@@ -373,14 +371,10 @@ void DisplayManager::showNextBlockContainer(BlockType type, int level) {
 void DisplayManager::eraseBlock(Block& block) {
 	int r = block.getRow();
 	int c = block.getCol();	
-	const auto& cells = block.getCells();
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (i + r < Util::MAXBOARDROW && j + c < Util::MAXBOARDCOL) {
 				gotoxyFromRC(r + i, c + j);
-				if (cells[i][j] != nullptr) {
-					cout << "";
-				}
 			}
 		}
 	}
@@ -415,7 +409,7 @@ void DisplayManager::showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Ut
 				gotoxyFromRC(r, c);
 
 				setTextColor(Colors::DARK_GRAY);
-				cout << " .";
+				writeConsoleText(L" .");
 			}
 		}
 	}

@@ -1,4 +1,5 @@
 ﻿#include "InputManager.h"
+#include "EventManager.h"
 #include "KeyCode.h"
 
 InputManager::InputManager() {}
@@ -22,42 +23,44 @@ Inputs InputManager::checkInput() {
 	switch (static_cast<KeyCode>(key)) {
 	case KeyCode::SPACE: return Inputs::DROP;
 	case KeyCode::C: return Inputs::HOLD;
+	case KeyCode::R: return Inputs::RESTART;
 	case KeyCode::ESC: return Inputs::QUIT;
 	default: return Inputs::NONE;
 	}
 }
 
-void InputManager::processInput(Inputs input, BlockManager& bm, Block& currentBlock, std::queue<Events>& eventQueue) {
+void InputManager::processInput(Inputs input, BlockManager& bm, EventManager& em) {
 	switch (input) {
 	case Inputs::LEFT:
-		if (bm.moveLeft(currentBlock)) {
-			eventQueue.push(Events::ON_MOVE_BLOCK);
+		if (bm.moveLeft()) {
+			em.Publish(Events::ON_MOVE_BLOCK);
 		}
 		break;
 	case Inputs::RIGHT:
-		if (bm.moveRight(currentBlock)) {
-			eventQueue.push(Events::ON_MOVE_BLOCK);
+		if (bm.moveRight()) {
+			em.Publish(Events::ON_MOVE_BLOCK);
 		}
 		break;
 	case Inputs::DOWN:
-		if (bm.moveDown(currentBlock)) {
-			eventQueue.push(Events::ON_MOVE_BLOCK);
+		if (bm.moveDown()) {
+			em.Publish(Events::ON_MOVE_BLOCK);
 		}
 		else {
-			eventQueue.push(Events::ON_PLACE);
+			em.Publish(Events::ON_PLACE);
 		}
 		break;
 	case Inputs::ROTATE:
-		if (bm.rotateBlock(currentBlock)) {
-			eventQueue.push(Events::ON_ROTATE_BLOCK);
+		if (bm.rotateBlock()) {
+			em.Publish(Events::ON_ROTATE_BLOCK);
 		}
 		break;
 	case Inputs::DROP:
-		if (bm.dropBlock(currentBlock)) {
-			eventQueue.push(Events::ON_PLACE);
+		if (bm.dropBlock()) {
+			em.Publish(Events::ON_PLACE);
 		}
 		break;
 	case Inputs::HOLD:
+	case Inputs::RESTART:
 	case Inputs::QUIT:
 	case Inputs::NONE:
 	default:

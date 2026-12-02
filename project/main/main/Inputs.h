@@ -9,5 +9,6 @@ enum class Inputs
 	ROTATE,
 	DROP,
 	HOLD,
+	RESTART,
 	QUIT,
 };

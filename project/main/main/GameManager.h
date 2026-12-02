@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <cstddef>
-#include <queue>
 #include <unordered_map>
 #include "AugmentManager.h"
 #include "BlockManager.h"
@@ -9,19 +8,19 @@
 #include "GameContext.h"
 #include "InputManager.h"
 #include "StageManager.h"
+#include "EventManager.h"
+
 #include "Events.h"
 #include "Thief.h"
-using std::queue;
 using std::unordered_map;
 
 // 전체 게임 데이터 관리 및 진행(루프)
 // 
 class GameManager
 {
+static const int frameInterval = 30;
 private: 
-
-	queue<Events> eventQueue;
-
+	
 	int score = 0, lines = 0;
 	int turnId = 0;
 	std::size_t selectedAugmentIndex = 0;
@@ -35,19 +34,32 @@ private:
 	DisplayManager dm;
 	InputManager im;
 	StageManager sm;
-
+	EventManager em;
 	AugmentManager am;
 	GameContext ctx;
 
 	Thief thief;
+	
+	bool prepareGame();
+	void restartGame();
+	void cleanupGame();
 
-	void updateBoard(Inputs input, Block& currentBlock, int& tick);
-	void handleAugmentSelection(Inputs input, Block& currentBlock);
-	void processEvents(Block& currentBlock);
+
+	bool Update(int& tick);
+	void LateUpdate();
+	
+	void updateBoard(Inputs input, int& tick);
+	void handleAugmentSelection(Inputs input);
+	void handleBlockMoved();
+	void handleBlockPlaced();
+	void handleEvents();
 	void setupAugmentCallbacks();
 	int getStageLineTarget();
 	void updateStageProgress();
 	void showHUD();
+	void showHUDAndBoard();
+	void showBoardWithCurrentBlock();
+	void showNextAndBoard();
 	void consumeCoolingForNewPiece();
 	void dispatchDestroyedBlocks();
 

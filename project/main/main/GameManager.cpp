@@ -8,8 +8,14 @@
 #include <utility>
 
 GameManager::GameManager() :
-	score(0), lines(0), bm(), dm(), im(), sm(), am(), thief(),
+	score(0), lines(0), bm(), dm(), im(), sm(), em(), am(), thief(),
 	ctx(score, lines, sm.getCurrentStageRef(), bm, sm) {
+	
+	// 이벤트 구독 (함수 객체 이용)
+	em.Subscribe(Events::ON_MOVE_BLOCK, [this]() { handleBlockMoved(); });
+	em.Subscribe(Events::ON_ROTATE_BLOCK, [this]() { handleBlockMoved(); });
+	em.Subscribe(Events::ON_PLACE, [this]() { handleBlockPlaced(); });
+
 	setupAugmentCallbacks();
 }
 
@@ -42,8 +48,7 @@ void GameManager::setupAugmentCallbacks() {
 
 			updateStageProgress();
 
-			dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
-			dm.showCells(bm.getCellList());
+			showHUDAndBoard();
 
 			const AugmentEventData savedEvent = ctx.event;
 			ctx.event.clearedLines = cleared;
@@ -135,114 +140,111 @@ enum class gameMode {
 void GameManager::run() {
 	init();
 	dm.showLogo();
-	
-	while (true) {
-		gameOver = false;
-		gameCleared = false;
-		bm.Resume();
-		bm.resetBlocks();
-		score = 0;
-		lines = 0;
-		turnId = 0;
-		currentPieceCooled = false;
-		heldPieceCooled = false;
-		placedBlockTypes.clear();
-		ctx.dirtyVoidColumns.fill(true);
-		ctx.cooledPiecesRemaining = 0;
-		ctx.event = AugmentEventData{};
-		while (!eventQueue.empty()) eventQueue.pop();
 
-		sm.setCurrentStage(dm.showKeys(4) - 1);
-		bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
-		dm.showLayout();
-		dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
+	gameOver = !prepareGame();
 
-		int tick = 0;
-
-		if (bm.isGameOver()) {
-			return;
-		}
-		Block currentBlock = bm.make_new_block();
-		consumeCoolingForNewPiece();
-		bm.appendBlock(currentBlock);
-		dm.showNext(bm.getNextBlock());
-		bm.calculateGhostBlock(currentBlock);
-		dm.showCells(bm.getCellList());
-		dm.showGhost(bm.getGhostBlock());
-		dm.showBlock(currentBlock);
-
-		while (true) {
-			const Inputs input = im.checkInput();
-			if (input == Inputs::QUIT) {
-				return;
-			}
-			if (!am.getPendingOffers().empty()) {
-				handleAugmentSelection(input, currentBlock);
-			}
-			else if (!bm.isPaused()) {
-				updateBoard(input, currentBlock, tick);
-			}
-			if (gameCleared) {
-				dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
-				dm.showCells(bm.getCellList());
-				return;
-			}
-			if (gameOver) {
-				return;
-			}
-			Sleep(30);
-		}
+	int tick = 0;
+	while (Update(tick)) {
+		LateUpdate();
+		Sleep(frameInterval);
 	}
+	cleanupGame();
 }
 
-void GameManager::handleAugmentSelection(Inputs input, Block& currentBlock) {
-	const auto& offers = am.getPendingOffers();
-	if (input == Inputs::ROTATE && selectedAugmentIndex > 0) {
-		--selectedAugmentIndex;
+bool GameManager::prepareGame() {
+	gameOver = false;
+	gameCleared = false;
+	bm.Resume();
+	bm.resetBlocks();
+	score = 0;
+	lines = 0;
+	turnId = 0;
+	currentPieceCooled = false;
+	heldPieceCooled = false;
+	placedBlockTypes.clear();
+	ctx.dirtyVoidColumns.fill(true);
+	ctx.cooledPiecesRemaining = 0;
+	ctx.event = AugmentEventData{};
+
+	sm.setCurrentStage(dm.showKeys(4) - 1);
+	bm.getSevenBag().setReinforceRate(sm.getCurrentStageData().getReinforceRate());
+	dm.showLayout();
+	showHUD();
+
+	if (bm.isGameOver()) {
+		return false;
 	}
-	else if (input == Inputs::DOWN && selectedAugmentIndex + 1 < offers.size()) {
-		++selectedAugmentIndex;
-	}
-	else if (input == Inputs::DROP && am.selectOffer(selectedAugmentIndex, ctx)) {
-		dm.clearAugmentPrompt();
-		dm.showLayout();
-		if (gameCleared) {
-			return;
-		}
-		dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
-		dm.showHold(bm.getHeldBlock());
-		dm.showNext(bm.getNextBlock());
-		bm.calculateGhostBlock(currentBlock);
-		dm.showCells(bm.getCellList());
-		dm.showGhost(bm.getGhostBlock());
-		dm.showBlock(currentBlock);
-		bm.Resume();
-		return;
-	}
-	else {
-		return;
-	}
-	dm.showAugmentPanel(offers, selectedAugmentIndex);
+	bm.makeNewBlock();
+	consumeCoolingForNewPiece();
+	bm.appendBlock(bm.getCurrentBlock());
+	showNextAndBoard();
+	return true;
 }
 
-void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
+void GameManager::restartGame() {
+	cleanupGame();
+	gameOver = !prepareGame();
+}
+
+void GameManager::cleanupGame() {
+	em.ClearPendingEvents();
+	am.clearAug();
+	ctx.resetAugmentState();
+	thief = Thief{};
+}
+
+#pragma region Update
+bool GameManager::Update(int& tick) {
+	// 한 프레임 단위
+	const Inputs input = im.checkInput();
+	if (input == Inputs::QUIT) {
+		return false;
+	}
+	if (gameOver || gameCleared) {
+		if (input == Inputs::RESTART) {
+			restartGame();
+			tick = 0;
+		}
+		return true;
+	}
+	if (!am.getPendingOffers().empty()) {
+		handleAugmentSelection(input);
+	}
+	else if (!bm.isPaused()) {
+		updateBoard(input, tick);
+	}
+	if (gameCleared) {
+		showHUDAndBoard();
+	}
+	return true;
+}
+
+void GameManager::LateUpdate() {
+
+}
+
+#pragma endregion
+
+#pragma region updateBoard
+void GameManager::updateBoard(Inputs input, int& tick) {
 	// 재개 시 이전 이벤트를 먼저 마무리한다.
-	if (!eventQueue.empty()) {
-		processEvents(currentBlock);
+	if (em.HasPendingEvents()) {
+		handleEvents();
 		if (gameOver || gameCleared || bm.isPaused()) {
 			return;
 		}
 	}
 
-	im.processInput(input, bm, currentBlock, eventQueue);
+	im.processInput(input, bm, em);
 	if (input == Inputs::DOWN) {
 		tick = 0;
 	}
 	if (input == Inputs::HOLD) {
+		Block& currentBlock = bm.getCurrentBlock();
 		const BlockType heldShape = currentBlock.getType();
 		const int heldBlockId = currentBlock.getBlockid();
 		const bool firstHold = bm.getHeldBlock().getBlockid() == 0;
-		if (bm.holdBlock(currentBlock)) {
+		if (bm.holdBlock()) {
 			tick = 0;
 			// 홀드 증강 실행 (낙하 중 블록을 잠시 보드에서 제외해 공극 판정 왜곡 방지)
 			bm.removeBlock(currentBlock);
@@ -265,15 +267,12 @@ void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
 				std::swap(currentPieceCooled, heldPieceCooled);
 			}
 
-			bm.calculateGhostBlock(currentBlock);
-			dm.showCells(bm.getCellList());
-			dm.showGhost(bm.getGhostBlock());
-			dm.showBlock(currentBlock);
+			showBoardWithCurrentBlock();
 
 			dm.showHold(bm.getHeldBlock());
 			dm.showNext(bm.getNextBlock());
 			dm.showCells(bm.getCellList());
-			dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
+			showHUD();
 		}
 	}
 	if (bm.isPaused()) {
@@ -288,119 +287,151 @@ void GameManager::updateBoard(Inputs input, Block& currentBlock, int& tick) {
 		}
 		if (tick >= fallInterval) {
 			tick = 0;
-			if (bm.moveDown(currentBlock)) {
-				eventQueue.push(Events::ON_MOVE_BLOCK);
+			if (bm.moveDown()) {
+				em.Publish(Events::ON_MOVE_BLOCK);
 			}
 			else {
-				eventQueue.push(Events::ON_PLACE);
+				em.Publish(Events::ON_PLACE);
 			}
 		}
 	}
 
-	processEvents(currentBlock);
+	handleEvents();
+}
+#pragma endregion
+
+#pragma region Augment
+void GameManager::handleAugmentSelection(Inputs input) {
+	const auto& offers = am.getPendingOffers();
+	if (input == Inputs::ROTATE && selectedAugmentIndex > 0) {
+		--selectedAugmentIndex;
+	}
+	else if (input == Inputs::DOWN && selectedAugmentIndex + 1 < offers.size()) {
+		++selectedAugmentIndex;
+	}
+	else if (input == Inputs::DROP && am.selectOffer(selectedAugmentIndex, ctx)) {
+		dm.clearAugmentPrompt();
+		dm.showLayout();
+		if (gameCleared) {
+			return;
+		}
+		showHUD();
+		dm.showHold(bm.getHeldBlock());
+		showNextAndBoard();
+		bm.Resume();
+		return;
+	}
+	else {
+		return;
+	}
+	dm.showAugmentPanel(offers, selectedAugmentIndex);
+}
+#pragma endregion
+
+void GameManager::showHUD() {
+	dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
 }
 
+void GameManager::showHUDAndBoard() {
+	showHUD();
+	dm.showCells(bm.getCellList());
+}
+
+void GameManager::showBoardWithCurrentBlock() {
+	bm.calculateGhostBlock();
+	dm.showCells(bm.getCellList());
+	dm.showGhost(bm.getGhostBlock());
+	dm.showBlock(bm.getCurrentBlock());
+}
+
+void GameManager::showNextAndBoard() {
+	dm.showNext(bm.getNextBlock());
+	showBoardWithCurrentBlock();
+}
+
+#pragma region 이벤트 핸들링
 // queue에 있는 이벤트들 순차 핸들링
-void GameManager::processEvents(Block& currentBlock) {
-	while (!eventQueue.empty() && !bm.isPaused() && !gameCleared) {
-		Events e = eventQueue.front();
-		eventQueue.pop();
-
-		switch (e)
-		{
-		case Events::ON_MOVE_BLOCK:
-		case Events::ON_ROTATE_BLOCK:
-			bm.calculateGhostBlock(currentBlock);
-			ctx.event = AugmentEventData{};
-			ctx.event.blockType = currentBlock.getType();
-			ctx.event.blockId = currentBlock.getBlockid();
-			ctx.event.turnId = turnId;
-			am.checkEvent(e, ctx);
-			dm.showCells(bm.getCellList());
-			dm.showGhost(bm.getGhostBlock());
-			dm.showBlock(currentBlock);
-			break;
-
-		case Events::ON_PLACE: {
-			turnId++;
-			placedBlockTypes[currentBlock.getBlockid()] = currentBlock.getType();
-			ctx.dirtyVoidColumns.fill(true);
-
-			// 0. 블록 고정 직후 증강 처리 (줄 제거 검사 전)
-			ctx.event = AugmentEventData{};
-			ctx.event.blockType = currentBlock.getType();
-			ctx.event.blockId = currentBlock.getBlockid();
-			ctx.event.turnId = turnId;
-			am.checkEvent(Events::ON_PLACE, ctx);
-			if (gameCleared) {
-				return;
-			}
-
-			// 1. 먼저 꽉 찬 줄이 있는지 검사하고 삭제
-			int cleared = bm.clearFullLines();
-			if (cleared > 0) {
-				lines += cleared;
-				score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
-				ctx.dirtyVoidColumns.fill(true);
-				ctx.event.clearedLines = cleared;
-				ctx.event.isFromFiller = false;
-				dispatchDestroyedBlocks();
-				am.checkEvent(Events::ON_CLEAR_LINE, ctx);
-				updateStageProgress();
-				if (gameCleared) {
-					return;
-				}
-			}
-
-			// 훔치려는 블럭이 있는 경우 블럭을 훔침
-			if (thief.hasPendingTarget()) {
-				const int stolenBlockId = thief.stealTargetBlock(bm);
-				if (stolenBlockId != 0) {
-					placedBlockTypes.erase(stolenBlockId);
-					ctx.dirtyVoidColumns.fill(true);
-				}
-			}
-			// 훔치려는 블럭이 없는 경우 무작위로 블럭을 훔칠지를 결정
-			else {
-				float thiefRate = sm.getCurrentStageData().getThiefRate();
-				thief.tryTargetBlock(thiefRate, bm); // 임시 출현 확률
-			}
-
-			// 2. 새 블록 생성 및 화면 갱신
-			if (bm.isGameOver()) {
-				gameOver = true;
-				return;
-			}
-			currentBlock = bm.make_new_block();
-			consumeCoolingForNewPiece();
-			bm.appendBlock(currentBlock);
-			dm.showNext(bm.getNextBlock());
-			bm.calculateGhostBlock(currentBlock);
-			dm.showCells(bm.getCellList());
-			dm.showGhost(bm.getGhostBlock());
-			dm.showBlock(currentBlock);
-
-			if (cleared > 0) {
-				dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
-				if (lines >= am.getNextOfferLine()) {
-					const auto& offers = am.rollOffersForStage(sm.getCurrentStageData().getGimmicks());
-					if (!offers.empty()) {
-						selectedAugmentIndex = 0;
-						bm.Pause();
-						dm.showAugmentPanel(offers, selectedAugmentIndex);
-					}
-				}
-			}
-			break;
-		}
-
-		default:
-			am.checkEvent(e, ctx);
-			break;
-		}
+void GameManager::handleEvents() {
+    while (!bm.isPaused() && !gameCleared && !gameOver && em.DispatchNext()) {
+		// 루프 내가 비어있는 것이 맞음!
 	}
 }
 
+void GameManager::handleBlockMoved() {
+	showBoardWithCurrentBlock();
+}
+
+
+void GameManager::handleBlockPlaced() {
+	turnId++;
+	placedBlockTypes[bm.getCurrentBlock().getBlockid()] = bm.getCurrentBlock().getType();
+	ctx.dirtyVoidColumns.fill(true);
+
+	// 0. 블록 고정 직후 증강 처리 (줄 제거 검사 전)
+	ctx.event = AugmentEventData{};
+	ctx.event.blockType = bm.getCurrentBlock().getType();
+	ctx.event.blockId = bm.getCurrentBlock().getBlockid();
+	ctx.event.turnId = turnId;
+	am.checkEvent(Events::ON_PLACE, ctx);
+	if (gameCleared) {
+		return;
+	}
+
+	// 1. 먼저 꽉 찬 줄이 있는지 검사하고 삭제
+	int cleared = bm.clearFullLines();
+	if (cleared > 0) {
+		lines += cleared;
+		score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
+		ctx.dirtyVoidColumns.fill(true);
+		ctx.event.clearedLines = cleared;
+		ctx.event.isFromFiller = false;
+		dispatchDestroyedBlocks();
+		am.checkEvent(Events::ON_CLEAR_LINE, ctx);
+		updateStageProgress();
+		if (gameCleared) {
+			return;
+		}
+	}
+
+	// 훔치려는 블럭이 있는 경우 블럭을 훔침
+	if (thief.hasPendingTarget()) {
+		const int stolenBlockId = thief.stealTargetBlock(bm);
+		if (stolenBlockId != 0) {
+			placedBlockTypes.erase(stolenBlockId);
+			ctx.dirtyVoidColumns.fill(true);
+		}
+	}
+	// 훔치려는 블럭이 없는 경우 무작위로 블럭을 훔칠지를 결정
+	else {
+		float thiefRate = sm.getCurrentStageData().getThiefRate();
+		thief.tryTargetBlock(thiefRate, bm); // 임시 출현 확률
+	}
+
+	// 2. 새 블록 생성 및 화면 갱신
+	if (bm.isGameOver()) {
+		gameOver = true;
+		return;
+	}
+	bm.makeNewBlock();
+	consumeCoolingForNewPiece();
+	bm.appendBlock(bm.getCurrentBlock());
+	showNextAndBoard();
+
+	if (cleared > 0) {
+		showHUD();
+		if (lines >= am.getNextOfferLine()) {
+			const auto& offers = am.rollOffersForStage(sm.getCurrentStageData().getGimmicks());
+			if (!offers.empty()) {
+				selectedAugmentIndex = 0;
+				bm.Pause();
+				dm.showAugmentPanel(offers, selectedAugmentIndex);
+			}
+		}
+	}
+}
+#pragma endregion
+
+#pragma region 게임 시작 설정
 void GameManager::init() {
 	bm.resetBlocks();
 	sm.setLine(0);
@@ -412,3 +443,4 @@ void GameManager::init() {
 	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3 * step, 0.10f, 0.10f));
 	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 4 * step, 0.15f, 0.20f));
 }
+#pragma endregion
