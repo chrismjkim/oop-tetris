@@ -13,39 +13,6 @@
 using std::array;
 using std::vector;
 
-struct AugmentEventData
-{
-	BlockType blockType = BlockType::I;
-	int blockId = 0;
-	bool isGiant = false;
-
-	// 완전 파괴 판정용 (줄 제거로 마지막 칸이 사라진 경우만 true)
-	bool destroyedByLineClear = false;
-
-	// 도둑 절도 취소 판정용 (표적 회수)
-	bool cancelledByLineClear = false;
-	int thiefWarningId = 0;
-
-	// 줄 제거 / 분리 회수 판정용
-	int clearedLines = 0;
-	int downgradedReinforcedCount = 0;
-	int turnId = 0;
-	bool isFromFiller = false;
-
-	// 2인 협동 줄 가져오기 반입 판정용 (반입 가공)
-	int importedRowCount = 0;
-	bool canContinuePlay = true;
-	vector<int> importedRowIndices;
-
-	// 비상 압축 (거대 블록 생성 실패 복구)용
-	bool hasGiantReinforcedCell = false;
-	int giantReinforcedLocalRow = 0; // 0..7 범위 거대 블록 내 강화 칸 행
-	int giantReinforcedLocalCol = 0; // 0..7 범위 거대 블록 내 강화 칸 열
-	bool spawnRecovered = false;     // 비상 압축으로 생성 성공 시 true로 설정
-
-	int fillerColor = static_cast<int>(Colors::GRAY);
-};
-
 // GameManager와 증강이 공유하는 게임 상태와 현재 이벤트 정보
 struct GameContext
 {
@@ -83,6 +50,7 @@ struct GameContext
 	// 연출/게임 루프 연동 콜백 (미설정 시 보드 상태만 즉시 반영)
 	std::function<void(int r, int c, const CellPtr& cell)> onFillerCellPlaced;
 	std::function<void()> onFillerLineClearDelay;
+	std::function<void()> requestFillerLineCheck;
 	std::function<int()> onFillerLineClear;
 	std::function<void(Events)> onDispatchChainedEvent;
 

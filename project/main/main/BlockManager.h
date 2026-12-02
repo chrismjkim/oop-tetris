@@ -5,10 +5,16 @@
 #include "BlockType.h"
 #include "Cell.h"
 #include <array>
+#include <functional>
 #include <vector>
 #include "Util.h"
 
 using std::vector;
+
+struct LineClearResult {
+	int lines = 0;
+	int downgradedReinforcedCount = 0;
+};
 
 // 블록 생성 및 블록 개체 관리
 class BlockManager
@@ -61,6 +67,7 @@ public:
 	const Block& getNextBlock();
 	const Block& getGhostBlock();
 	int clearFullLines(bool* downgradedReinforced = nullptr);
+	LineClearResult clearFullLinesWithResult(const std::function<void()>& beforeRemoval = {});
 	SevenBag& getSevenBag() { return sevenBag; }
 	Block& getPendingSpawn() { return pendingSpawn; }
 };

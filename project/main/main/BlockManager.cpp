@@ -38,10 +38,15 @@ void BlockManager::resetBlocks() {
 }
 
 int BlockManager::clearFullLines(bool* downgradedReinforced) {
+	const auto result = clearFullLinesWithResult();
+	if (downgradedReinforced) *downgradedReinforced = result.downgradedReinforcedCount > 0;
+	return result.lines;
+}
+
+LineClearResult BlockManager::clearFullLinesWithResult(const std::function<void()>& beforeRemoval) {
 	// 가득찬 줄을 한 번에 지우고 한 번에 내리기
 	array<bool, ROW> fullRows{};
-	int clearedLines = 0;
-	if (downgradedReinforced) *downgradedReinforced = false;
+	LineClearResult result;
 
 	// 아래쪽 줄부터 확인
 	for (int r = ROW - 1; r >= 0; r--) {
@@ -56,13 +61,12 @@ int BlockManager::clearFullLines(bool* downgradedReinforced) {
 
 		if (isFull) {
 			fullRows[r] = true;
-			clearedLines++;
+			++result.lines;
 		}
 	}
 
-	if (clearedLines == 0) {
-		return 0;
-	}
+	if (result.lines == 0) return result;
+	if (beforeRemoval) beforeRemoval();
 
 	// 각 칸에 대해 낙하 거리를 검사
 	for (int c = 0; c < COL; c++) {
@@ -74,7 +78,7 @@ int BlockManager::clearFullLines(bool* downgradedReinforced) {
 				// 강화칸이면 일반 칸으로 변경
 				if (cell->getIsReinforced()) {
 					cell->setType(CellState::NORMAL);
-					if (downgradedReinforced) *downgradedReinforced = true;
+					++result.downgradedReinforcedCount;
 				}
 				// 일반칸이면 
 				else {
@@ -90,7 +94,7 @@ int BlockManager::clearFullLines(bool* downgradedReinforced) {
 		}
 	}
 
-	return clearedLines;
+	return result;
 }
 
 const array<array<CellPtr, BlockManager::COL>, BlockManager::ROW>& BlockManager::getCellList() const {

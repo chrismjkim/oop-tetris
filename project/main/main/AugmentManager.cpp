@@ -54,18 +54,25 @@ Augment AugmentManager::createRandomGimmickAug(StageGimmick gimmick) {
 	return generator.generateRandomForGimmick(gimmick, offerCtx, currentAug);
 }
 
-bool AugmentManager::addAug(Augment aug, GameContext& ctx) {
+std::optional<size_t> AugmentManager::storeAugment(Augment aug, GameContext& ctx) {
 	if (!aug.isValid()) {
-		return false;
+		return std::nullopt;
 	}
 	currentAug.push_back(move(aug));
-	Augment& added = currentAug.back();
-	if (added.isFillerAugment()) {
+	if (currentAug.back().isFillerAugment()) {
 		ctx.hasFillerAugment = true;
 	}
+	return currentAug.size() - 1;
+}
 
+bool AugmentManager::applyAcquisition(size_t index, GameContext& ctx) {
 	ScopedChainedDispatcher guard(*this, ctx);
-	return added.onEvent(Events::ON_ACQUIRE, ctx);
+	return index < currentAug.size() && currentAug[index].onEvent(Events::ON_ACQUIRE, ctx);
+}
+
+bool AugmentManager::addAug(Augment aug, GameContext& ctx) {
+	const auto index = storeAugment(move(aug), ctx);
+	return index && applyAcquisition(*index, ctx);
 }
 
 bool AugmentManager::addRandomAug(const AugmentOfferContext& offerCtx, GameContext& ctx) {
@@ -139,34 +146,50 @@ const vector<Augment>& AugmentManager::rollOffersForStage(
 	return rollOffers(count, offerCtx);
 }
 
-bool AugmentManager::selectOffer(size_t index, GameContext& ctx) {
+std::optional<size_t> AugmentManager::storeOffer(size_t index, GameContext& ctx) {
 	if (index >= pendingOffers.size()) {
-		return false;
+		return std::nullopt;
 	}
-	Augment chosen = move(pendingOffers[index]);
+	auto added = storeAugment(move(pendingOffers[index]), ctx);
 	pendingOffers.clear();
 	nextOfferLine += augmentOfferInterval;
-	addAug(move(chosen), ctx);
+	return added;
+}
+
+bool AugmentManager::selectOffer(size_t index, GameContext& ctx) {
+	const auto added = storeOffer(index, ctx);
+	if (!added) {
+		return false;
+	}
+	applyAcquisition(*added, ctx);
 	return true;
 }
 
-int AugmentManager::dispatchFiltered(
-	Events e,
-	GameContext& ctx,
-	const function<bool(const Augment&)>& filter) {
-	ScopedChainedDispatcher guard(*this, ctx);
-
-	vector<size_t> triggeredIndices;
-	triggeredIndices.reserve(currentAug.size());
+vector<size_t> AugmentManager::matchFiltered(
+	Events e, GameContext& ctx, const function<bool(const Augment&)>& filter) {
+	vector<size_t> matches;
 	for (size_t i = 0; i < currentAug.size(); ++i) {
 		if (filter(currentAug[i]) && currentAug[i].checkTrigger(e, ctx)) {
-			triggeredIndices.push_back(i);
+			matches.push_back(i);
 		}
 	}
+	return matches;
+}
 
+vector<size_t> AugmentManager::matchEvent(Events e, GameContext& ctx) {
+	return matchFiltered(e, ctx, [](const Augment&) { return true; });
+}
+
+bool AugmentManager::applyEffect(size_t index, GameContext& ctx) {
+	return index < currentAug.size() && currentAug[index].executeEffect(ctx);
+}
+
+int AugmentManager::dispatchFiltered(
+	Events e, GameContext& ctx, const function<bool(const Augment&)>& filter) {
+	ScopedChainedDispatcher guard(*this, ctx);
 	int executedCount = 0;
-	for (size_t idx : triggeredIndices) {
-		if (idx < currentAug.size() && currentAug[idx].executeEffect(ctx)) {
+	for (size_t index : matchFiltered(e, ctx, filter)) {
+		if (applyEffect(index, ctx)) {
 			++executedCount;
 		}
 	}

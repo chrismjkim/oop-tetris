@@ -1,35 +1,50 @@
 ﻿#include "EventManager.h"
 #include <utility>
 
-void EventManager::Subscribe(Events event, Handler handler) {
-	subscribers[event].push_back(std::move(handler));
+void EventManager::Subscribe(Events type, Handler handler) {
+	subscribers[type].push_back(std::move(handler));
 }
 
-void EventManager::Publish(Events event) {
-	eventQ.push(event);
+void EventManager::Subscribe(Events type, std::function<void()> handler) {
+	Subscribe(type, [handler = std::move(handler)](const GameEventData&) { handler(); });
+}
+
+void EventManager::Publish(Events type, GameEventData data) {
+	auto& queue = dispatching ? children : pending;
+	queue.push_back({type, std::move(data)});
 }
 
 bool EventManager::DispatchNext() {
-	if (eventQ.empty()) {
+	if (dispatching || pending.empty()) {
 		return false;
 	}
-
-	const Events event = eventQ.front();
-	eventQ.pop();
-
-	const auto entry = subscribers.find(event);
-	if (entry != subscribers.end()) {
-		for (const Handler& handler : entry->second) {
-			handler();
-		}
+	auto event = std::move(pending.front());
+	pending.pop_front();
+	const auto entry = subscribers.find(event.type);
+	if (entry == subscribers.end()) {
+		return true;
 	}
+	dispatching = true;
+	try {
+		for (const auto& handler : entry->second) {
+			handler(event.data);
+		}
+	} catch (...) {
+		dispatching = false;
+		children.clear();
+		throw;
+	}
+	dispatching = false;
+	// 현재 단계에서 발행한 순서를 유지하면서 부모의 다음 단계보다 먼저 처리한다.
+	pending.splice(pending.begin(), children);
 	return true;
 }
 
 bool EventManager::HasPendingEvents() const {
-	return !eventQ.empty();
+	return !pending.empty() || !children.empty();
 }
 
 void EventManager::ClearPendingEvents() {
-	eventQ = {};
+	pending.clear();
+	children.clear();
 }

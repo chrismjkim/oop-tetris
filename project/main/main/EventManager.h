@@ -2,30 +2,28 @@
 
 #include "Events.h"
 #include <functional>
-#include <queue>
+#include <list>
 #include <unordered_map>
 #include <vector>
 
-using std::function;
-using std::queue;
-using std::unordered_map;
-
 class EventManager
 {
-	private:
-	using Handler = function<void()>;
-	queue<Events> eventQ;
-	unordered_map<Events, std::vector<Handler>> subscribers;
+	using Handler = std::function<void(const GameEventData&)>;
+	struct QueuedEvent {
+		Events type;
+		GameEventData data;
+	};
+
+	std::list<QueuedEvent> pending;
+	std::list<QueuedEvent> children;
+	std::unordered_map<Events, std::vector<Handler>> subscribers;
+	bool dispatching = false;
 
 public:
-
-	void Subscribe(Events event, Handler handler);
-	void Publish(Events event);
-
-	// 가장 오래된 이벤트를 꺼내 등록 순서대로 전달한다. 큐가 비어 있으면 false를 반환한다.
+	void Subscribe(Events type, Handler handler);
+	void Subscribe(Events type, std::function<void()> handler);
+	void Publish(Events type, GameEventData data = {});
 	bool DispatchNext();
 	bool HasPendingEvents() const;
 	void ClearPendingEvents();
-
 };
-

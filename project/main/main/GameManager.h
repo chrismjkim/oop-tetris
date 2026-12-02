@@ -14,8 +14,6 @@
 #include "Thief.h"
 using std::unordered_map;
 
-enum class SoundCue;
-
 // 전체 게임 데이터 관리 및 진행(루프)
 // 
 class GameManager
@@ -25,9 +23,13 @@ private:
 	
 	int score = 0, lines = 0;
 	int turnId = 0;
+	int tick = 0;
+	bool running = true;
+	bool acquisitionEffectApplied = false; // addDebugAugment의 동기 반환값
 	std::size_t selectedAugmentIndex = 0;
 	bool gameOver = false;
 	bool gameCleared = false;
+	bool linesClearedSinceSpawn = false;
 	bool currentPieceCooled = false;
 	bool heldPieceCooled = false;
 	unordered_map<int, BlockType> placedBlockTypes;
@@ -42,28 +44,67 @@ private:
 
 	Thief thief;
 	
-	bool prepareGame();
 	void restartGame();
 	void cleanupGame();
-
-
-	bool Update(int& tick);
+	bool Update();
 	void LateUpdate();
-	
-	void updateBoard(Inputs input, int& tick);
-	void handleAugmentSelection(Inputs input);
-	void handleBlockMoved();
-	void handleBlockPlaced(SoundCue contact);
 	void handleEvents();
+
+	void subscribeInputEvents();
+	void subscribeTurnEvents();
+	void subscribeAugmentEvents();
 	void setupAugmentCallbacks();
-	int getStageLineTarget();
-	void updateStageProgress();
+
+#pragma region 이벤트 핸들러
+	void handleStartRound();
+	void handleFrameInput(Inputs input);
+	void handleSoftDrop();
+	void handleMoveRequested(const GameEventData& data);
+	void handleStepDownRequested();
+	void handleRotateRequested();
+	void handleHardDropRequested();
+	void handleHoldRequested();
+	void handleBlockMoved();
+	void handleBlockRotated();
+	void handleHardDrop(const GameEventData& data);
+	void handleHoldSucceeded(const GameEventData& data);
+	void handleFinishHold(const GameEventData& data);
+
+	void handleBlockPlaced(const GameEventData& data);
+	void handleLineCheck(GameEventData data);
+	void handleStageProgressCheck(const GameEventData& data);
+	void handleResolveThief();
+	void handleBlockStolen(const GameEventData& data);
+	static void handleThiefWarning();
+	void handleSpawnRequested();
+	void handleBlockCreated();
+	void handleRefreshHUDAndBoard();
+	void handleAugmentOfferCheck();
+	void handleGameClear();
+	void handleGameDefeat();
+
+	void handleBlockDestroyed(const GameEventData& data);
+	void handleLinesCleared(const GameEventData& data);
+	void handleStageCleared(const GameEventData& data);
+	void handleApplyAugment(const GameEventData& data);
+	void handleAugmentSelection(Inputs input);
+	void handleAugmentAcquired(const GameEventData& data);
+	void handleFinishSelection();
+
+	void handleFillerCellPlaced();
+	static void handleFillerLineClearDelay();
+	void handleFillerLineCheckRequested();
+	void handleDispatchChainedEvent(Events type);
+#pragma endregion
+
+	void queueAugmentEffects(Events type, const GameEventData& data);
+	void resolveThief();
 	void showHUD();
 	void showHUDAndBoard();
 	void showBoardWithCurrentBlock();
 	void showNextAndBoard();
 	void consumeCoolingForNewPiece();
-	void dispatchDestroyedBlocks();
+	void dispatchDestroyedBlocks(const GameEventData& clear);
 
 public:
 	// int current_stage = 0;

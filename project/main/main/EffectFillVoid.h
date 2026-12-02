@@ -104,6 +104,12 @@ public:
 
 		flushVoidFlags(ctx);
 
+		if (ctx.requestFillerLineCheck) {
+			ctx.requestFillerLineCheck();
+			return true;
+		}
+
+		// 게임 루프 없이 효과를 단독으로 사용하는 경우의 동기 처리.
 		const auto& cells = ctx.bm.getCellList();
 		bool hasFullLine = false;
 		for (int r = 0; r < Util::MAXBOARDROW; ++r) {

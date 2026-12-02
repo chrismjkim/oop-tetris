@@ -201,6 +201,7 @@
     <ClCompile Include="EventManager.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="DisplayManager.cpp" />
+    <ClCompile Include="GameManagerHandlers.cpp" />
     <ClCompile Include="InputManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SevenBag.cpp" />

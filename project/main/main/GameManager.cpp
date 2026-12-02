@@ -12,80 +12,67 @@ GameManager::GameManager() :
 	score(0), lines(0), bm(), dm(), im(), sm(), em(), am(), thief(),
 	ctx(score, lines, sm.getCurrentStageRef(), bm, sm) {
 	
-	// 이벤트 구독 (함수 객체 이용)
-	em.Subscribe(Events::ON_MOVE_BLOCK, [this]() { handleBlockMoved(); });
-	em.Subscribe(Events::ON_ROTATE_BLOCK, [this]() {
-		Sound::instance().play(SoundCue::Rotate);
-		handleBlockMoved();
-	});
-	em.Subscribe(Events::ON_PLACE, [this]() { handleBlockPlaced(SoundCue::Lock); });
-	em.Subscribe(Events::ON_HARD_DROP, [this]() { handleBlockPlaced(SoundCue::Drop); });
-
+	subscribeInputEvents();
+	subscribeTurnEvents();
+	subscribeAugmentEvents();
 	setupAugmentCallbacks();
 }
 
-/*
-절도와 충전재에서 공통으로 사용할 연출 호출 순서.
-재생이 끝날 때까지 게임 루프가 대기하고, 그동안 들어온 키는 재생 직후 버린다.
-
-void GameManager::playAnimation(const Animation& animation) {
-	dm.playAnimation(animation);
-	im.clearPendingInput();
+void GameManager::subscribeInputEvents() {
+	em.Subscribe(Events::START_ROUND, [this]() { handleStartRound(); });
+	em.Subscribe(Events::FRAME_INPUT, [this](const GameEventData& data) { handleFrameInput(data.input); });
+	em.Subscribe(Events::SOFT_DROP, [this]() { handleSoftDrop(); });
+	em.Subscribe(Events::MOVE_REQUESTED, [this](const GameEventData& data) { handleMoveRequested(data); });
+	em.Subscribe(Events::STEP_DOWN_REQUESTED, [this]() { handleStepDownRequested(); });
+	em.Subscribe(Events::ROTATE_REQUESTED, [this]() { handleRotateRequested(); });
+	em.Subscribe(Events::HARD_DROP_REQUESTED, [this]() { handleHardDropRequested(); });
+	em.Subscribe(Events::HOLD_REQUESTED, [this]() { handleHoldRequested(); });
+	em.Subscribe(Events::ON_MOVE_BLOCK, [this]() { handleBlockMoved(); });
+	em.Subscribe(Events::ON_ROTATE_BLOCK, [this]() { handleBlockRotated(); });
+	em.Subscribe(Events::ON_HARD_DROP, [this](const GameEventData& data) { handleHardDrop(data); });
+	em.Subscribe(Events::ON_HOLD, [this](const GameEventData& data) { handleHoldSucceeded(data); });
+	em.Subscribe(Events::FINISH_HOLD, [this](const GameEventData& data) { handleFinishHold(data); });
 }
-*/
+
+void GameManager::subscribeTurnEvents() {
+	em.Subscribe(Events::ON_PLACE, [this](const GameEventData& data) { handleBlockPlaced(data); });
+	em.Subscribe(Events::CHECK_FULL_LINES, [this](const GameEventData& data) { handleLineCheck(data); });
+	em.Subscribe(Events::CHECK_STAGE_PROGRESS, [this](const GameEventData& data) { handleStageProgressCheck(data); });
+	em.Subscribe(Events::RESOLVE_THIEF, [this]() { handleResolveThief(); });
+	em.Subscribe(Events::ON_BLOCK_STOLEN, [this](const GameEventData& data) { handleBlockStolen(data); });
+	em.Subscribe(Events::ON_THIEF_WARNING, []() { handleThiefWarning(); });
+	em.Subscribe(Events::SPAWN_REQUESTED, [this]() { handleSpawnRequested(); });
+	em.Subscribe(Events::ON_CREATE_BLOCK, [this]() { handleBlockCreated(); });
+	em.Subscribe(Events::REFRESH_HUD_AND_BOARD, [this]() { handleRefreshHUDAndBoard(); });
+	em.Subscribe(Events::CHECK_AUGMENT_OFFER, [this]() { handleAugmentOfferCheck(); });
+	em.Subscribe(Events::GAME_CLEAR, [this]() { handleGameClear(); });
+	em.Subscribe(Events::GAME_DEFEAT, [this]() { handleGameDefeat(); });
+}
+
+void GameManager::subscribeAugmentEvents() {
+	em.Subscribe(Events::ON_BLOCK_DESTROYED, [this](const GameEventData& data) { handleBlockDestroyed(data); });
+	em.Subscribe(Events::ON_CLEAR_LINE, [this](const GameEventData& data) { handleLinesCleared(data); });
+	em.Subscribe(Events::ON_STAGE_CLEAR, [this](const GameEventData& data) { handleStageCleared(data); });
+	em.Subscribe(Events::APPLY_AUGMENT, [this](const GameEventData& data) { handleApplyAugment(data); });
+	em.Subscribe(Events::AUGMENT_SELECTION_INPUT, [this](const GameEventData& data) { handleAugmentSelection(data.input); });
+	em.Subscribe(Events::ON_ACQUIRE, [this](const GameEventData& data) { handleAugmentAcquired(data); });
+	em.Subscribe(Events::FINISH_SELECTION, [this]() { handleFinishSelection(); });
+}
+
+void GameManager::queueAugmentEffects(Events type, const GameEventData& data) {
+	ctx.event = data;
+	for (size_t index : am.matchEvent(type, ctx)) {
+		GameEventData effect = data;
+		effect.augmentIndex = index;
+		em.Publish(Events::APPLY_AUGMENT, std::move(effect));
+	}
+}
 
 void GameManager::setupAugmentCallbacks() {
-	ctx.onFillerCellPlaced = [this](int, int, const CellPtr&) {
-		dm.showCells(bm.getCellList());
-		Sleep(250);
-	};
-
-	ctx.onFillerLineClearDelay = []() {
-		Sleep(500);
-	};
-
-	ctx.onFillerLineClear = [this]() -> int {
-		bool downgradedReinforced = false;
-		const int cleared = bm.clearFullLines(&downgradedReinforced);
-		if (cleared > 0) {
-			Sound::instance().playLineClear(cleared, downgradedReinforced);
-			lines += cleared;
-			score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
-			ctx.dirtyVoidColumns.fill(true);
-
-			updateStageProgress();
-
-			showHUDAndBoard();
-
-			const AugmentEventData savedEvent = ctx.event;
-			ctx.event.clearedLines = cleared;
-			ctx.event.downgradedReinforcedCount = 0;
-			ctx.event.turnId = turnId;
-			ctx.event.isFromFiller = true;
-			am.checkEvent(Events::ON_CLEAR_LINE, ctx);
-			dispatchDestroyedBlocks();
-			ctx.event = savedEvent;
-		}
-		return cleared;
-	};
-
-	ctx.onDispatchChainedEvent = [this](Events chainedEvent) {
-		am.checkEvent(chainedEvent, ctx);
-	};
-}
-
-void GameManager::updateStageProgress() {
-	while (!gameCleared) {
-		const bool finalStageCleared = sm.checkGameCleared(lines);
-		if (!sm.checkStageCleared(lines)) {
-			return;
-		}
-		gameCleared = finalStageCleared;
-		const Stage stage = sm.getCurrentStageData();
-		bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
-		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
-		am.checkEvent(Events::ON_STAGE_CLEAR, ctx);
-	}
+	ctx.onFillerCellPlaced = [this](int, int, const CellPtr&) { handleFillerCellPlaced(); };
+	ctx.onFillerLineClearDelay = []() { handleFillerLineClearDelay(); };
+	ctx.requestFillerLineCheck = [this]() { handleFillerLineCheckRequested(); };
+	ctx.onDispatchChainedEvent = [this](Events type) { handleDispatchChainedEvent(type); };
 }
 
 void GameManager::consumeCoolingForNewPiece() {
@@ -98,7 +85,7 @@ void GameManager::consumeCoolingForNewPiece() {
 	}
 }
 
-void GameManager::dispatchDestroyedBlocks() {
+void GameManager::dispatchDestroyedBlocks(const GameEventData& clear) {
 	if (placedBlockTypes.empty()) {
 		return;
 	}
@@ -113,31 +100,31 @@ void GameManager::dispatchDestroyedBlocks() {
 		}
 	}
 
-	vector<std::pair<int, BlockType>> destroyed;
 	for (auto it = placedBlockTypes.begin(); it != placedBlockTypes.end(); ) {
-		if (survivingIds.find(it->first) == survivingIds.end()) {
-			destroyed.emplace_back(it->first, it->second);
-			it = placedBlockTypes.erase(it);
-		}
-		else {
+		if (survivingIds.find(it->first) != survivingIds.end()) {
 			++it;
+			continue;
 		}
+		GameEventData data;
+		data.blockId = it->first;
+		data.blockType = it->second;
+		data.destroyedByLineClear = true;
+		data.turnId = clear.turnId;
+		data.isFromFiller = clear.isFromFiller;
+		em.Publish(Events::ON_BLOCK_DESTROYED, data);
+		it = placedBlockTypes.erase(it);
 	}
-
-	const AugmentEventData savedEvent = ctx.event;
-	for (const auto& [blockId, blockType] : destroyed) {
-		ctx.event = AugmentEventData{};
-		ctx.event.blockId = blockId;
-		ctx.event.blockType = blockType;
-		ctx.event.destroyedByLineClear = true;
-		ctx.event.turnId = turnId;
-		am.checkEvent(Events::ON_BLOCK_DESTROYED, ctx);
-	}
-	ctx.event = savedEvent;
 }
 
 bool GameManager::addDebugAugment(Augment aug) {
-	return am.addAug(move(aug), ctx);
+	const auto added = am.storeAugment(move(aug), ctx);
+	if (!added) return false;
+	GameEventData data(ctx.event);
+	data.augmentIndex = *added;
+	data.turnId = turnId;
+	em.Publish(Events::ON_ACQUIRE, data);
+	handleEvents();
+	return acquisitionEffectApplied;
 }
 
 enum class gameMode {
@@ -151,52 +138,19 @@ void GameManager::run() {
 	Sound::instance().play(SoundCue::Start);
 	dm.showLogo();
 
-	gameOver = !prepareGame();
-
-	int tick = 0;
-	while (Update(tick)) {
+	running = true;
+	em.Publish(Events::START_ROUND);
+	handleEvents();
+	while (Update()) {
 		LateUpdate();
 		Sleep(frameInterval);
 	}
 	cleanupGame();
 }
 
-bool GameManager::prepareGame() {
-	gameOver = false;
-	gameCleared = false;
-	bm.Resume();
-	bm.resetBlocks();
-	score = 0;
-	lines = 0;
-	turnId = 0;
-	currentPieceCooled = false;
-	heldPieceCooled = false;
-	placedBlockTypes.clear();
-	ctx.dirtyVoidColumns.fill(true);
-	ctx.cooledPiecesRemaining = 0;
-	ctx.event = AugmentEventData{};
-
-	sm.setCurrentStage(dm.showKeys(4) - 1);
-	const Stage stage = sm.getCurrentStageData();
-	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
-	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
-	dm.showLayout();
-	showHUD();
-	Sound::instance().beginRound();
-
-	if (bm.isGameOver()) {
-		return false;
-	}
-	bm.makeNewBlock();
-	consumeCoolingForNewPiece();
-	bm.appendBlock(bm.getCurrentBlock());
-	showNextAndBoard();
-	return true;
-}
-
 void GameManager::restartGame() {
 	cleanupGame();
-	gameOver = !prepareGame();
+	em.Publish(Events::START_ROUND);
 }
 
 void GameManager::cleanupGame() {
@@ -208,33 +162,10 @@ void GameManager::cleanupGame() {
 }
 
 #pragma region Update
-bool GameManager::Update(int& tick) {
-	// 한 프레임 단위
-	Inputs input = im.checkInput();
-	if (input == Inputs::QUIT) {
-		return false;
-	}
-	if (input == Inputs::TOGGLE_MUSIC) {
-		Sound::instance().toggleMusic();
-		input = Inputs::NONE;
-	}
-	if (gameOver || gameCleared) {
-		if (input == Inputs::RESTART) {
-			restartGame();
-			tick = 0;
-		}
-		return true;
-	}
-	if (!am.getPendingOffers().empty()) {
-		handleAugmentSelection(input);
-	}
-	else if (!bm.isPaused()) {
-		updateBoard(input, tick);
-	}
-	if (gameCleared) {
-		showHUDAndBoard();
-	}
-	return true;
+bool GameManager::Update() {
+	im.processInput(im.checkInput(), em);
+	handleEvents();
+	return running;
 }
 
 void GameManager::LateUpdate() {
@@ -243,112 +174,6 @@ void GameManager::LateUpdate() {
 	Sound::instance().updateRound(sm.getCurrentStage(), state);
 }
 
-#pragma endregion
-
-#pragma region updateBoard
-void GameManager::updateBoard(Inputs input, int& tick) {
-	// 재개 시 이전 이벤트를 먼저 마무리한다.
-	if (em.HasPendingEvents()) {
-		handleEvents();
-		if (gameOver || gameCleared || bm.isPaused()) {
-			return;
-		}
-	}
-
-	im.processInput(input, bm, em);
-	if (input == Inputs::DOWN) {
-		tick = 0;
-	}
-	if (input == Inputs::HOLD) {
-		Block& currentBlock = bm.getCurrentBlock();
-		const BlockType heldShape = currentBlock.getType();
-		const int heldBlockId = currentBlock.getBlockid();
-		const bool firstHold = bm.getHeldBlock().getBlockid() == 0;
-		if (bm.holdBlock()) {
-			Sound::instance().play(SoundCue::Hold);
-			tick = 0;
-			// 홀드 증강 실행 (낙하 중 블록을 잠시 보드에서 제외해 공극 판정 왜곡 방지)
-			bm.removeBlock(currentBlock);
-			ctx.dirtyVoidColumns.fill(true);
-			ctx.event = AugmentEventData{};
-			ctx.event.blockType = heldShape;
-			ctx.event.blockId = heldBlockId;
-			ctx.event.turnId = turnId;
-			am.checkEvent(Events::ON_HOLD, ctx);
-			if (gameCleared) {
-				return;
-			}
-			bm.appendBlock(currentBlock);
-
-			if (firstHold) {
-				heldPieceCooled = currentPieceCooled;
-				consumeCoolingForNewPiece();
-			}
-			else {
-				std::swap(currentPieceCooled, heldPieceCooled);
-			}
-
-			showBoardWithCurrentBlock();
-
-			dm.showHold(bm.getHeldBlock());
-			dm.showNext(bm.getNextBlock());
-			dm.showCells(bm.getCellList());
-			showHUD();
-		}
-	}
-	if (bm.isPaused()) {
-		return;
-	}
-
-	if (input != Inputs::DROP) {
-		tick++;
-		int fallInterval = 20;
-		if (currentPieceCooled && ctx.cooledSpeedMultiplier > 0.0f) {
-			fallInterval = (std::max)(1, static_cast<int>(std::lround(20.0f / ctx.cooledSpeedMultiplier)));
-		}
-		if (tick >= fallInterval) {
-			tick = 0;
-			if (bm.moveDown()) {
-				em.Publish(Events::ON_MOVE_BLOCK);
-			}
-			else {
-				em.Publish(Events::ON_PLACE);
-			}
-		}
-	}
-
-	handleEvents();
-}
-#pragma endregion
-
-#pragma region Augment
-void GameManager::handleAugmentSelection(Inputs input) {
-	const auto& offers = am.getPendingOffers();
-	if (input == Inputs::ROTATE && selectedAugmentIndex > 0) {
-		--selectedAugmentIndex;
-	}
-	else if (input == Inputs::DOWN && selectedAugmentIndex + 1 < offers.size()) {
-		++selectedAugmentIndex;
-	}
-	else if (input == Inputs::DROP && am.selectOffer(selectedAugmentIndex, ctx)) {
-		Sound::instance().play(SoundCue::Choose);
-		dm.clearAugmentPrompt();
-		dm.showLayout();
-		if (gameCleared) {
-			return;
-		}
-		showHUD();
-		dm.showHold(bm.getHeldBlock());
-		showNextAndBoard();
-		bm.Resume();
-		return;
-	}
-	else {
-		return;
-	}
-	Sound::instance().play(SoundCue::Select);
-	dm.showAugmentPanel(offers, selectedAugmentIndex);
-}
 #pragma endregion
 
 void GameManager::showHUD() {
@@ -372,98 +197,23 @@ void GameManager::showNextAndBoard() {
 	showBoardWithCurrentBlock();
 }
 
-#pragma region 이벤트 핸들링
-// queue에 있는 이벤트들 순차 핸들링
 void GameManager::handleEvents() {
-    while (!bm.isPaused() && !gameCleared && !gameOver && em.DispatchNext()) {
-		// 루프 내가 비어있는 것이 맞음!
+	while (em.DispatchNext()) {
+		// 자식 이벤트와 그 뒤의 턴 마무리까지 같은 프레임에서 처리한다.
 	}
 }
 
-void GameManager::handleBlockMoved() {
-	showBoardWithCurrentBlock();
-}
-
-
-void GameManager::handleBlockPlaced(SoundCue contact) {
-	auto& sound = Sound::instance();
-	const BlockType placedType = bm.getCurrentBlock().getType();
-	const bool giant = placedType == BlockType::GIANT1 || placedType == BlockType::GIANT2 ||
-		placedType == BlockType::GIANT3;
-	sound.play(giant ? SoundCue::Heavy : contact);
-	turnId++;
-	placedBlockTypes[bm.getCurrentBlock().getBlockid()] = placedType;
-	ctx.dirtyVoidColumns.fill(true);
-
-	// 0. 블록 고정 직후 증강 처리 (줄 제거 검사 전)
-	ctx.event = AugmentEventData{};
-	ctx.event.blockType = bm.getCurrentBlock().getType();
-	ctx.event.blockId = bm.getCurrentBlock().getBlockid();
-	ctx.event.turnId = turnId;
-	am.checkEvent(Events::ON_PLACE, ctx);
-	if (gameCleared) {
-		return;
-	}
-
-	// 1. 먼저 꽉 찬 줄이 있는지 검사하고 삭제
-	bool downgradedReinforced = false;
-	const int cleared = bm.clearFullLines(&downgradedReinforced);
-	if (cleared > 0) {
-		sound.playLineClear(cleared, downgradedReinforced);
-		lines += cleared;
-		score += cleared * (100 + (sm.getCurrentStage() * 10) + (rand() % 10));
-		ctx.dirtyVoidColumns.fill(true);
-		ctx.event.clearedLines = cleared;
-		ctx.event.isFromFiller = false;
-		dispatchDestroyedBlocks();
-		am.checkEvent(Events::ON_CLEAR_LINE, ctx);
-		updateStageProgress();
-		if (gameCleared) {
-			return;
-		}
-	}
-
-	// 훔치려는 블럭이 있는 경우 블럭을 훔침
+void GameManager::resolveThief() {
+	GameEventData data;
+	data.turnId = turnId;
 	if (thief.hasPendingTarget()) {
-		const int stolenBlockId = thief.stealTargetBlock(bm);
-		if (stolenBlockId != 0) {
-			sound.play(SoundCue::Thief);
-			placedBlockTypes.erase(stolenBlockId);
-			ctx.dirtyVoidColumns.fill(true);
-		}
-	}
-	// 훔치려는 블럭이 없는 경우 무작위로 블럭을 훔칠지를 결정
-	else {
-		float thiefRate = sm.getCurrentStageData().getThiefRate();
-		if (thief.tryTargetBlock(thiefRate, bm) != 0) {
-			sound.play(SoundCue::ThiefWarn);
-		}
-	}
-
-	// 2. 새 블록 생성 및 화면 갱신
-	if (bm.isGameOver()) {
-		gameOver = true;
+		data.blockId = thief.stealTargetBlock(bm);
+		if (data.blockId != 0) em.Publish(Events::ON_BLOCK_STOLEN, data);
 		return;
 	}
-	bm.makeNewBlock();
-	consumeCoolingForNewPiece();
-	bm.appendBlock(bm.getCurrentBlock());
-	showNextAndBoard();
-
-	if (cleared > 0) {
-		showHUD();
-		if (lines >= am.getNextOfferLine()) {
-			const auto& offers = am.rollOffersForStage(sm.getCurrentStageData().getGimmicks());
-			if (!offers.empty()) {
-				sound.play(SoundCue::Offer);
-				selectedAugmentIndex = 0;
-				bm.Pause();
-				dm.showAugmentPanel(offers, selectedAugmentIndex);
-			}
-		}
-	}
+	data.blockId = thief.tryTargetBlock(sm.getCurrentStageData().getThiefRate(), bm);
+	if (data.blockId != 0) em.Publish(Events::ON_THIEF_WARNING, data);
 }
-#pragma endregion
 
 #pragma region 게임 시작 설정
 void GameManager::init() {

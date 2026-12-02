@@ -27,47 +27,14 @@ Inputs InputManager::checkInput() {
 	case KeyCode::SPACE: return Inputs::DROP;
 	case KeyCode::C: return Inputs::HOLD;
 	case KeyCode::R: return Inputs::RESTART;
+	case KeyCode::S: return Inputs::SKIP;
 	case KeyCode::ESC: return Inputs::QUIT;
 	default: return Inputs::NONE;
 	}
 }
 
-void InputManager::processInput(Inputs input, BlockManager& bm, EventManager& em) {
-	switch (input) {
-	case Inputs::LEFT:
-		if (bm.moveLeft()) {
-			em.Publish(Events::ON_MOVE_BLOCK);
-		}
-		break;
-	case Inputs::RIGHT:
-		if (bm.moveRight()) {
-			em.Publish(Events::ON_MOVE_BLOCK);
-		}
-		break;
-	case Inputs::DOWN:
-		if (bm.moveDown()) {
-			em.Publish(Events::ON_MOVE_BLOCK);
-		}
-		else {
-			em.Publish(Events::ON_PLACE);
-		}
-		break;
-	case Inputs::ROTATE:
-		if (bm.rotateBlock()) {
-			em.Publish(Events::ON_ROTATE_BLOCK);
-		}
-		break;
-	case Inputs::DROP:
-		if (bm.dropBlock()) {
-			em.Publish(Events::ON_HARD_DROP);
-		}
-		break;
-	case Inputs::HOLD:
-	case Inputs::TOGGLE_MUSIC:
-	case Inputs::RESTART:
-	case Inputs::QUIT:
-	case Inputs::NONE:
-	default:
-		break;
-	}
+void InputManager::processInput(Inputs input, EventManager& em) {
+	GameEventData data;
+	data.input = input;
+	em.Publish(Events::FRAME_INPUT, data);
 }

@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,7 @@ private:
 	vector<Augment> pendingOffers; // 다음 뜰 증강 3개
 	AugmentGenerator generator;
 
+	vector<size_t> matchFiltered(Events e, GameContext& ctx, const function<bool(const Augment&)>& filter);
 	int dispatchFiltered(Events e, GameContext& ctx, const function<bool(const Augment&)>& filter);
 
 public:
@@ -53,6 +55,12 @@ public:
 		StageGimmickSet activeGimmicks,
 		StageGimmick guaranteedGimmick = StageGimmick::NONE,
 		int count = 3);
+	// 게임 큐에서 획득과 효과 적용을 별개 단계로 실행한다.
+	std::optional<size_t> storeAugment(Augment aug, GameContext& ctx);
+	std::optional<size_t> storeOffer(size_t index, GameContext& ctx);
+	bool applyAcquisition(size_t index, GameContext& ctx);
+	vector<size_t> matchEvent(Events e, GameContext& ctx);
+	bool applyEffect(size_t index, GameContext& ctx);
 	bool selectOffer(size_t index, GameContext& ctx);
 	const vector<Augment>& getPendingOffers() const { return pendingOffers; }
 	void clearPendingOffers() { pendingOffers.clear(); }

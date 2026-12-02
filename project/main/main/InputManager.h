@@ -1,9 +1,7 @@
 ﻿#pragma once
-#include "BlockManager.h"
 #include "EventManager.h"
 #include "Events.h"
 #include "Inputs.h"
-#include <queue>
 #include <conio.h>
 
 
@@ -15,7 +13,7 @@ private:
 public:
 	InputManager();
 	Inputs checkInput();
-	void processInput(Inputs input, BlockManager& bm, EventManager& em);
+	void processInput(Inputs input, EventManager& em);
 	void ToggleInput(bool can) { canInput = can; }
 };
 

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="블럭 왕국 재건의 스토리 진행, 증강, 방해 기믹과 화면 구성을 정리한 팀 기획 위키.">
-  <title>블럭 왕국 재건 - 기획 위키</title>
+  <meta name="description" content="Tetrebar의 스토리 진행, 증강, 방해 기믹과 화면 구성을 정리한 팀 기획 위키.">
+  <title>Tetrebar - 기획 위키</title>
   <style>
     /* Visual values mapped from the supplied NamuWiki HTML and its saved stylesheet. */
     :root{
@@ -195,28 +195,28 @@
   <a class="skip" href="#document">본문으로 이동</a>
   <header class="topbar">
     <div class="top-inner">
-      <a href="#top" class="brand" aria-label="테트리스 위키 처음으로"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="3" width="8" height="8" rx="1"/><rect x="11" y="3" width="8" height="8" rx="1"/><rect x="21" y="3" width="8" height="8" rx="1"/><rect x="11" y="13" width="8" height="8" rx="1"/></svg>테트리스 위키</a>
+      <a href="#top" class="brand" aria-label="Tetrebar 위키 처음으로"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="3" width="8" height="8" rx="1"/><rect x="11" y="3" width="8" height="8" rx="1"/><rect x="21" y="3" width="8" height="8" rx="1"/><rect x="11" y="13" width="8" height="8" rx="1"/></svg>Tetrebar 위키</a>
       <nav class="top-nav" aria-label="주요 항목"><a href="#progression">진행 구조</a><a href="#augments">증강</a><a href="#gimmicks">방해 기믹</a></nav>
       <form class="search" role="search" id="search-form"><input id="search-input" aria-label="문서 내 검색" placeholder="이 문서에서 찾기" autocomplete="off" type="search"><button aria-label="검색 또는 다음 결과" title="검색 / 다음 결과" type="submit">⌕</button><output class="search-note" id="search-status" aria-live="polite"></output></form>
     </div>
   </header>
   <div class="layout">
     <main class="article" id="document">
-      <div class="article-header"><div><h1>블럭 왕국 재건</h1><p class="subtitle">게임 기획서 · 프로젝트 내부 위키</p></div><div class="tools"><button type="button" id="expand-all">모두 접기</button><button type="button" id="theme-toggle" aria-pressed="false">다크</button><button type="button" id="print-button">인쇄</button></div></div>
-      <p class="meta">기획 기준일 · 2026-11-23</p>
+      <div class="article-header"><div><h1>Tetrebar</h1><p class="subtitle">게임 기획서 · 프로젝트 내부 위키</p></div><div class="tools"><button type="button" id="expand-all">모두 접기</button><button type="button" id="theme-toggle" aria-pressed="false">다크</button><button type="button" id="print-button">인쇄</button></div></div>
+      <p class="meta">기획 기준일 · 2026-12-02</p>
       <nav class="categories" aria-label="문서 분류"><span>분류:</span><a href="#overview">게임 기획</a><a href="#basics">테트리스</a><a href="#progression">스토리 모드</a><a href="#augments">증강 시스템</a></nav>
-      <div class="notice"><p><strong>마을에서 궁전까지 한 판으로 이어진다.</strong> 블록을 쌓아 줄을 제거하고 무너진 왕국을 재건한다.</p><p>스테이지가 바뀌어도 보드와 획득한 증강은 유지된다. 새 증강과 방해 기믹은 스테이지에 따라 추가된다.</p></div>
+      <div class="notice"><p><strong>마을에서 궁전까지 한 판으로 이어진다.</strong> 블록을 쌓아 가로줄을 완성할 때마다 공장에서 만든 철근으로 건물을 조금씩 세운다.</p><p>스테이지가 바뀌어도 보드와 획득한 증강은 유지된다. 새 증강과 방해 기믹은 스테이지에 따라 추가된다.</p></div>
       <div class="intro-grid">
         <div>
-          <p class="lead">고양이의 냥냥펀치로 무너진 블럭 왕국을 테트리스로 복구한다. 스테이지마다 <strong>증강을 선택</strong>하고 새로 등장하는 <strong>방해 기믹</strong>에 대응한다.</p>
+          <p class="lead">플레이어는 소인국의 철근 공장장이 되어 운석이 떨어진 마을을 재건한다. 스테이지마다 <strong>증강을 선택</strong>하고 새로 등장하는 <strong>방해 기믹</strong>에 대응한다.</p>
           <details class="toc" id="toc" open><summary>목차</summary><ol>
             <li><a href="#overview"><span class="num">1.</span>개요</a></li><li><a href="#story"><span class="num">2.</span>세계관 및 스토리</a></li><li><a href="#basics"><span class="num">3.</span>기본 플레이</a></li><li><a href="#progression"><span class="num">4.</span>스토리 진행 구조</a></li><li><a href="#stages"><span class="num">5.</span>스테이지</a><ol><li><a href="#village">5.1. 마을</a></li><li><a href="#plaza">5.2. 광장</a></li><li><a href="#clocktower">5.3. 시계탑</a></li><li><a href="#palace">5.4. 궁전</a></li></ol></li><li><a href="#augments"><span class="num">6.</span>증강</a></li><li><a href="#gimmicks"><span class="num">7.</span>방해 기믹</a><ol><li><a href="#thief">7.1. 도둑</a></li><li><a href="#reinforced">7.2. 강화 블록</a></li><li><a href="#giant">7.3. 거대 블록</a></li></ol></li><li><a href="#modes"><span class="num">8.</span>클리어 및 모드 해금</a></li><li><a href="#ui"><span class="num">9.</span>화면 구성</a></li><li><a href="#references"><span class="num">10.</span>관련 자료</a></li>
           </ol></details>
         </div>
         <aside class="infobox" aria-label="게임 핵심 정보">
-          <div class="info-title">블럭 왕국 재건<small>BLOCK KINGDOM</small></div>
+          <div class="info-title">Tetrebar<small>소인국 재건</small></div>
           <div class="block-art" aria-hidden="true"><svg viewBox="0 0 255 58"><g fill="#e0ab39" stroke="#fff" stroke-width="2"><rect x="4" y="14" width="16" height="16"/><rect x="20" y="14" width="16" height="16"/><rect x="4" y="30" width="16" height="16"/><rect x="20" y="30" width="16" height="16"/></g><g fill="#6f66a3" stroke="#fff" stroke-width="2"><rect x="52" y="14" width="16" height="16"/><rect x="68" y="14" width="16" height="16"/><rect x="84" y="14" width="16" height="16"/><rect x="68" y="30" width="16" height="16"/></g><g fill="#498da1" stroke="#fff" stroke-width="2"><rect x="116" y="30" width="16" height="16"/><rect x="132" y="30" width="16" height="16"/><rect x="148" y="30" width="16" height="16"/><rect x="164" y="30" width="16" height="16"/></g><g fill="#cf7656" stroke="#fff" stroke-width="2"><rect x="228" y="14" width="16" height="16"/><rect x="196" y="30" width="16" height="16"/><rect x="212" y="30" width="16" height="16"/><rect x="228" y="30" width="16" height="16"/></g></svg></div>
-          <dl><dt>장르</dt><dd>테트리스 · 증강 기반 퍼즐</dd><dt>환경</dt><dd>콘솔 게임</dd><dt>배경</dt><dd>고양이의 냥냥펀치로 무너진 블럭 왕국</dd><dt>기본 보드</dt><dd>가로 10칸 × 세로 20줄</dd><dt>스토리</dt><dd>한 판에서 4개 스테이지 진행</dd><dt>진행 순서</dt><dd>마을 → 광장 → 시계탑 → 궁전</dd><dt>구간 목표</dt><dd>일반 20줄 · 디버깅 10줄</dd><dt>증강 선택</dt><dd>스테이지 진입과 중간에 후보 3개 중 1개 선택<br>스테이지당 2회 · 총 8회</dd><dt>클리어</dt><dd>일반 누적 80줄 · 디버깅 누적 40줄</dd><dt>해금 보상</dt><dd>2인 플레이 모드 · 무한 모드</dd></dl>
+          <dl><dt>장르</dt><dd>테트리스 · 증강 기반 퍼즐</dd><dt>환경</dt><dd>콘솔 게임</dd><dt>배경</dt><dd>운석이 떨어진 소인국</dd><dt>플레이어</dt><dd>철근 공장장</dd><dt>기본 보드</dt><dd>가로 10칸 × 세로 20줄</dd><dt>스토리</dt><dd>한 판에서 4개 스테이지 진행</dd><dt>진행 순서</dt><dd>마을 → 광장 → 시계탑 → 궁전</dd><dt>구간 목표</dt><dd>20줄</dd><dt>증강 선택</dt><dd>스테이지 진입과 중간에 후보 3개 중 1개 선택<br>스테이지당 2회 · 총 8회</dd><dt>클리어</dt><dd>누적 80줄</dd><dt>해금 보상</dt><dd>2인 플레이 모드 · 무한 모드</dd></dl>
         </aside>
       </div>
 
@@ -226,16 +226,23 @@
       </details>
 
       <details class="article-section" id="story" open><summary><h2><a class="n" href="#toc" aria-label="2. 상단 목차로 이동" title="상단 목차로 이동">2.</a>세계관 및 스토리</h2></summary>
-        <blockquote><p>집에서 키우는 고양이의 냥냥펀치에 와르르 무너진 블럭 왕국.<br>마을부터 궁전까지, 무너진 왕국이 다시 세워진다.</p></blockquote>
-        <p>플레이어는 블록으로 이루어진 왕국을 재건한다. 가로줄을 제거해 다음 스테이지에 진입하면 배경과 이야기 연출이 바뀐다.</p>
-        <p>고양이의 냥냥펀치로 시작된 소동과 왕국의 복구 과정을 밝고 가벼운 분위기로 그린다.</p>
+        <blockquote><p>소인국에 운석이 떨어져 마을이 무너졌다.<br>철근 공장장이 된 플레이어는 마을을 다시 세울 철근을 찍어 낸다.</p></blockquote>
+        <p>소인국은 왕이 다스리는 나라다. 공장에서 생산한 철근으로 마을의 집들을 세우고 광장과 시계탑을 복구한 뒤, 마지막으로 왕의 궁전을 짓는다. 가로줄을 제거해 다음 스테이지에 진입하면 배경과 이야기 연출이 바뀐다.</p>
+        <p>운석이 떨어진 뒤 마을이 제 모습을 되찾는 과정을 밝고 가벼운 분위기로 그린다.</p>
         <ul><li>추상적인 그림, 짧은 컷신, 색감과 배경의 변화로 이야기를 전달한다.</li><li>마을·광장·시계탑은 서로 가깝다. 궁전은 멀리 떨어져 있으며 앞선 구역보다 넓게 표현한다.</li></ul>
       </details>
 
       <details class="article-section" id="basics" open><summary><h2><a class="n" href="#toc" aria-label="3. 상단 목차로 이동" title="상단 목차로 이동">3.</a>기본 플레이</h2></summary>
-        <p>기본 보드는 <strong>가로 10칸, 세로 20줄</strong>이다. 떨어지는 블록을 배치해 가로줄을 채운다. 기본 조작은 좌우 이동, 90도 회전, 소프트 드롭, 하드 드롭, 홀드다. 다음 블록은 NEXT에서 확인한다.</p><p><strong>홀드</strong> 일반 블록은 <a href="#reinforced">강화 칸</a>이 있어도 홀드할 수 있다. <a href="#giant">거대 블록</a>은 강화 칸의 유무와 관계없이 홀드할 수 없다.</p>
+        <p>기본 보드는 <strong>가로 10칸, 세로 20줄</strong>이다. 떨어지는 블록을 배치해 가로줄을 채운다. 기본 조작은 좌우 이동, 90도 회전, 소프트 드롭, 하드 드롭, 홀드다. 다음 블록은 NEXT에서 확인한다.</p><p><strong>홀드</strong> 일반 블록은 <a href="#reinforced">강화 칸</a>이 있어도 홀드할 수 있다. <a href="#giant">거대 블록</a>은 전역 증강 <a href="#augment-strongman">천하장사</a>를 선택한 뒤에만 홀드할 수 있다. 강화 칸이 있는 거대 블록에도 같은 조건을 적용한다.</p>
         <div class="table-wrap"><table><thead><tr><th class="nowrap">용어</th><th>정의</th></tr></thead><tbody><tr><th>칸</th><td>보드의 최소 공간 단위.</td></tr><tr><th>블록</th><td>한 번에 등장해 조작하는 조각. 여러 칸으로 이루어지며 줄 제거 후 일부 칸만 남을 수 있다.</td></tr><tr><th>공극</th><td>같은 세로열에서 위쪽과 아래쪽에 쌓인 블록의 칸이 각각 하나 이상 있는 빈칸. 맨 아래 줄에서는 바로 위 칸에 쌓인 블록이 있는 빈칸을 공극으로 본다.</td></tr><tr><th>줄 제거</th><td>가로 10칸이 채워져 제거 판정이 발생하는 것. 일반 칸은 사라지고 위쪽 칸들이 내려온다. 강화 칸에는 별도의 규칙이 적용된다.</td></tr><tr><th>누적 제거 줄 수</th><td>한 판에서 제거 판정을 받은 줄의 누적 수. 스테이지 전환과 클리어의 기준이다.</td></tr><tr><th>증강 풀</th><td>현재 선택 후보로 나올 수 있는 증강 목록.</td></tr><tr><th>블록 바구니</th><td>다음에 등장할 블록을 뽑는 목록.</td></tr></tbody></table></div>
         <div class="callout"><p><strong>강화 칸이 남아도 1줄로 집계된다.</strong> 가득 찬 줄이 제거 판정을 받으면 진행도는 줄당 1씩 늘어난다.</p></div>
+<h3 id="line-clear">줄 제거 처리</h3>
+<ol>
+  <li><strong>완성 줄 판정.</strong> 블록 고정으로 발동한 증강을 처리한 뒤 보드를 아래에서 위로 훑는다. 가로 10칸에 빈칸이 없는 줄을 모두 표시한 뒤 한 번에 처리한다. 충전재로 완성된 줄도 같은 방식으로 판정하며, 완성 줄이 있으면 500ms 뒤 제거한다.</li>
+  <li><strong>제거와 낙하.</strong> 세로열마다 아래에서 위로 처리한다. 완성 줄의 일반 칸은 지우고 강화 칸은 일반 칸으로 바꿔 남긴다. 살아남은 칸은 같은 세로열에서 자기보다 아래쪽에서 실제로 지워진 칸 수만큼 내려간다. 여러 줄을 한 번에 처리할 때는 약화된 강화 칸도 아래쪽에서 지워진 칸 수만큼 내려갈 수 있다.</li>
+  <li><strong>실적과 점수.</strong> 처리 대상으로 표시한 줄은 줄당 1개로 집계한다. 강화 칸이 남아도 동일하다. 점수는 이번에 판정한 줄 수에 <code>100 + 제거 당시 스테이지 번호(마을=0) × 10 + 0~9 사이의 난수</code>를 곱해 더한다. 난수는 제거 처리마다 한 번 뽑는다.</li>
+  <li><strong>후속 처리.</strong> 점수와 줄 수를 집계한 뒤 당시 보드에 칸이 하나도 남지 않은 등록 블록의 완전 파괴 증강, 줄 제거 증강, 스테이지 진행을 순서대로 처리한다. 충전재가 연쇄로 줄을 완성하면 같은 절차를 거친다. 블록 고정으로 시작한 턴은 줄 작업을 마친 뒤 도둑 판정과 다음 블록 생성으로 이어진다. 최종 클리어 시 그 턴의 남은 작업을 종료한다.</li>
+</ol>
 <h3 id="locking">낙하와 고정 지연</h3>
 <p><span class="tag tag-fixed">확정 규칙</span> 자동 낙하와 고정 타이머를 분리한다. 바닥이나 쌓인 블록에 처음 닿으면 <strong>0.5초</strong>의 고정 지연을 시작한다. 조각이 처음 닿은 뒤 성공한 좌우 이동과 회전은 <strong>합산 15회</strong>까지 허용한다. 접촉한 상태로 이동하거나 회전하면 고정 타이머가 0.5초로 돌아간다. 성공한 입력만 센다. 허용 횟수를 다 쓴 채 바닥이나 쌓인 블록에 닿으면 즉시 고정한다. 하드 드롭은 즉시 고정한다.</p>
 <p>조각이 지금까지 도달한 최저 위치보다 한 줄 이상 더 내려가면 허용 횟수가 15회로 돌아온다. 공중에서는 자동 낙하가 계속되며 고정 타이머는 멈춘다. 조각이 뜨기 직전과 같은 높이 또는 더 높은 곳에 닿으면 남은 시간을 이어서 센다. 더 낮은 곳에 닿으면 0.5초부터 다시 센다.</p>
@@ -244,7 +251,7 @@
       <details class="article-section" id="progression" open><summary><h2><a class="n" href="#toc" aria-label="4. 상단 목차로 이동" title="상단 목차로 이동">4.</a>스토리 진행 구조</h2></summary>
 <p>스토리는 마을 → 광장 → 시계탑 → 궁전 순서로 진행한다. 일반 모드는 스테이지당 20줄로 총 80줄, 디버깅 모드는 스테이지당 10줄로 총 40줄을 제거한다. 다음 스테이지에서도 보드와 획득한 증강을 유지한다. 이미 사용한 즉시 효과는 한 번만 발동한다. 새 스테이지의 증강을 풀에 추가한 뒤 진입 선택을 진행한다.</p>
 <h3>증강 선택 시점</h3>
-<p>스테이지에 진입할 때와 중간 지점에 도달할 때 각각 증강 후보 3개 중 1개를 고른다. 최종 클리어는 증강 선택 없이 처리한다. 무한 모드에서는 플레이어마다 20줄을 제거할 때마다 자신의 증강을 선택한다.</p><div class="table-wrap"><table><thead><tr><th>구간</th><th>일반 선택 시점</th><th>디버깅 선택 시점</th></tr></thead><tbody><tr><td>마을</td><td>0 · 10줄</td><td>0 · 5줄</td></tr><tr><td>광장</td><td>20 · 30줄</td><td>10 · 15줄</td></tr><tr><td>시계탑</td><td>40 · 50줄</td><td>20 · 25줄</td></tr><tr><td>궁전</td><td>60 · 70줄</td><td>30 · 35줄</td></tr></tbody></table></div>
+<p>스테이지에 진입할 때와 중간 지점에 도달할 때 각각 증강 후보 3개 중 1개를 고른다. 최종 클리어는 증강 선택 없이 처리한다. 무한 모드에서는 플레이어마다 20줄을 제거할 때마다 자신의 증강을 선택한다.</p><div class="table-wrap"><table><thead><tr><th>구간</th><th>선택 시점</th></tr></thead><tbody><tr><td>마을</td><td>0 · 10줄</td></tr><tr><td>광장</td><td>20 · 30줄</td></tr><tr><td>시계탑</td><td>40 · 50줄</td></tr><tr><td>궁전</td><td>60 · 70줄</td></tr></tbody></table></div>
 <h3 id="difficulty">난이도 단계와 수치</h3>
 <p>난이도 상승 횟수 k는 0에서 시작한다. 스토리 모드에서는 다음 스테이지에 진입할 때마다 난이도가 한 단계 오른다. 1인 무한 모드에서는 20줄을 제거할 때마다, 2인 무한 협동에서는 두 플레이어가 합쳐 40줄을 제거할 때마다 오른다. 2인은 난이도를 공유하며, 완성한 줄만 제거 실적으로 센다.</p>
 <div class="table-wrap">
@@ -317,7 +324,7 @@
 ####################################################</pre></div>
           <figcaption id="plaza-art-caption">광장 아스키아트 완성본 · 52문자 × 21줄</figcaption>
         </figure>
-        <p><strong>광장부터 도둑이 등장한다.</strong> 쌓인 블록의 상단 4줄에 한 칸이라도 걸친 온전한 조각이 절도 후보가 된다.</p><p>광장에 진입하면 도둑에 대응하는 증강을 풀에 추가한다. 일반 모드는 누적 40줄, 디버깅 모드는 누적 20줄에 도달하면 시계탑으로 넘어간다.</p>
+        <p><strong>광장부터 도둑이 등장한다.</strong> 절도 후보는 <a href="#thief">도둑의 세로열별 탐색 규칙</a>에 따라 정한다.</p><p>광장에 진입하면 도둑에 대응하는 증강을 풀에 추가한다. 일반 모드는 누적 40줄, 디버깅 모드는 누적 20줄에 도달하면 시계탑으로 넘어간다.</p>
         <h3 id="clocktower"><a class="n" href="#toc" aria-label="5.3. 상단 목차로 이동" title="상단 목차로 이동">5.3.</a>시계탑</h3>
         <figure class="stage-figure" aria-labelledby="clocktower-art-caption">
           <div class="stage-art-frame"><pre class="stage-art" role="img" aria-label="시계와 깃발이 달린 시계탑. 재건 완료 모습.">##                       |&gt;&gt;&gt;&gt;                    ##
@@ -369,11 +376,12 @@
 ####################################################</pre></div>
           <figcaption id="palace-art-caption">궁전 아스키아트 완성본 · 52문자 × 21줄</figcaption>
         </figure>
+        <p>마지막 스테이지에서는 공장에서 찍어 낸 철근으로 왕의 궁전을 짓는다.</p>
         <p><strong>궁전부터 거대 블록이 등장한다.</strong> 도둑과 강화 블록은 계속 출현한다. 새 7-bag을 만들 때 거대 블록 포함 여부를 뽑는다.</p><p>궁전에 진입하면 거대 블록에 대응하는 증강을 풀에 추가한다. 일반 모드는 궁전에서 20줄을 더 제거해 누적 80줄에, 디버깅 모드는 10줄을 더 제거해 누적 40줄에 도달하면 스토리를 클리어하고 후속 모드를 해금한다.</p>
       </details>
 
       <details class="article-section" id="augments" open><summary><h2><a class="n" href="#toc" aria-label="6. 상단 목차로 이동" title="상단 목차로 이동">6.</a>증강</h2></summary>
-        <p>증강 초안은 <strong>전역 증강 11종과 블록 전용 증강 7종</strong>으로 구성된다. 전역 증강은 지정된 블록 형태 없이 효과가 적용된다. 블록 전용 증강은 후보에 표시된 형태에만 적용된다. 표의 수치는 초기 플레이테스트 기준이다.</p>
+        <p>증강 초안은 <strong>전역 증강 12종과 블록 전용 증강 6종</strong>으로 구성된다. 전역 증강은 지정된 블록 형태 없이 효과가 적용된다. 블록 전용 증강은 후보에 표시된 형태에만 적용된다. 표의 수치는 초기 플레이테스트 기준이다.</p>
         <h3 id="augment-choice"><a class="n" href="#toc" aria-label="6.1. 상단 목차로 이동" title="상단 목차로 이동">6.1.</a>선택 방식</h3>
         <ol>
           <li>스토리 모드에서는 스테이지에 진입할 때와 중간 지점에 도달할 때 증강을 선택한다. 무한 모드에서는 플레이어마다 20줄을 제거할 때마다 증강을 선택한다.</li>
@@ -387,34 +395,34 @@
           <thead><tr><th scope="col">증강</th><th scope="col">효과</th></tr></thead>
           <tbody>
             <tr><th scope="row">충전재 증량</th><td><a href="#global-ability-list">충전재</a>가 발동할 때마다 공극을 1칸 더 채운다.</td></tr>
-            <tr><th scope="row">보너스 지급</th><td>한 번에 4줄을 제거해 테트리스에 성공할 때마다 충전재가 발동한다.</td></tr>
-            <tr><th scope="row">냉각제</th><td>블록의 자동 낙하 속도가 20% 감소한다.</td></tr>
+            <tr><th scope="row">보너스 지급</th><td>한 번에 2줄 이상 제거할 때마다 충전재가 발동한다.</td></tr>
+            <tr><th scope="row">냉각제</th><td>블록의 자동 낙하 속도가 30% 감소한다.</td></tr>
             <tr><th scope="row">내리꽂기</th><td>거대 블록이 아래쪽 칸을 1칸 더 부수며 내려간다. 블록의 자동 낙하 속도가 20% 증가한다.</td></tr>
-            <tr><th scope="row">손해보험</th><td>도둑이 블록을 훔치면 충전재가 1회 발동한다.</td></tr>
-            <tr><th scope="row">도난 방지 태그</th><td>도둑의 절도 대상에 강화 칸이 있으면 그 칸이 일반 칸으로 바뀌고 절도가 취소된다.</td></tr>
+            <tr><th scope="row">손해보험</th><td>도둑이 블록을 훔치면 충전재가 2회 발동한다.</td></tr>
+            <tr><th scope="row">몽둥이를 들어라</th><td>블록을 홀드하면 도둑을 쫓아내 예고된 절도를 취소한다.</td></tr>
             <tr><th scope="row">CCTV 설치</th><td>도둑 출현 확률이 30% 감소한다(곱연산).</td></tr>
             <tr><th scope="row">힘 센 도둑</th><td>도둑이 거대 블록도 훔칠 수 있다.</td></tr>
             <tr><th scope="row">물렁물렁</th><td>거대 블록이 강화 칸 없이 등장한다.</td></tr>
+            <tr id="augment-strongman"><th scope="row">천하장사</th><td>거대 블록을 홀드할 수 있게 된다.</td></tr>
             <tr><th scope="row">축소 수술</th><td>거대 블록이 일정 확률로 일반 블록으로 바뀐다. 이때 기존 강화 상태가 사라진다.</td></tr>
-            <tr><th scope="row">패닉하지 않기</th><td>보드의 70% 이상이 차 있으면 블록의 자동 낙하 속도가 30% 감소한다.</td></tr>
+            <tr><th scope="row">패닉하지 않기</th><td>보드의 70% 이상이 차 있으면 블록의 자동 낙하 속도가 50% 감소한다.</td></tr>
           </tbody>
         </table></div>
 
         <h3 id="augment-types"><a class="n" href="#toc" aria-label="6.3. 상단 목차로 이동" title="상단 목차로 이동">6.3.</a>블록 전용 증강</h3>
-        <p id="augment-components"><strong>블록 형태 하나와 증강 하나가 조합된다.</strong> 증강별 발동 시점과 능력은 한 묶음으로 정해져 있다. 예를 들어 T 블록과 연화제가 조합된 후보를 획득하면, T 블록을 설치할 때 연화제가 발동한다.</p>
+        <p id="augment-components"><strong>블록 형태 하나와 증강 하나가 조합된다.</strong> 예를 들어 T 블록과 연화제가 조합된 후보를 획득하면, T 블록을 설치할 때 연화제가 발동한다.</p>
         <div class="table-wrap"><table id="block-augment-list">
           <thead><tr><th scope="col">증강</th><th scope="col">발동 시점</th><th scope="col">효과</th></tr></thead>
           <tbody>
-            <tr><th scope="row">메트로놈</th><td>지정 블록 홀드</td><td>지정 블록을 연속으로 홀드한 횟수만큼 충전재가 발동한다.</td></tr>
-            <tr><th scope="row">천천히 꾸준히</th><td>지정 블록 완전 파괴</td><td>다음 블록의 자동 낙하 속도가 10% 감소한다(곱연산).</td></tr>
+            <tr><th scope="row">유연한 공정</th><td>지정 블록 홀드</td><td>일반 충전재가 1회 발동한다.</td></tr>
+            <tr><th scope="row">천천히 꾸준히</th><td>지정 블록 완전 파괴</td><td>다음 블록의 자동 낙하 속도가 50% 감소한다. 같은 줄 제거로 지정 블록이 여러 개 완전 파괴돼도 효과는 한 번만 적용된다.</td></tr>
             <tr><th scope="row">연화제</th><td>지정 블록 설치</td><td>줄 제거 전에 인접한 블록의 강화 칸이 일반 칸으로 바뀐다.</td></tr>
-            <tr><th scope="row">몽둥이를 들어라</th><td>지정 블록 홀드</td><td>도둑을 쫓아내 예고된 절도를 취소한다.</td></tr>
             <tr><th scope="row">앵콜</th><td>지정 블록 설치</td><td>10% 확률로 같은 형태의 블록이 바로 다음에 한 번 더 등장한다.</td></tr>
             <tr><th scope="row">도토리 키재기</th><td>거대 블록 등장 결정</td><td>지정된 형태의 블록은 이후 일반 크기로만 등장한다.</td></tr>
-            <tr><th scope="row">갈 때도 예술로</th><td>지정 블록 완전 파괴</td><td>인접한 블록의 강화 칸이 일반 칸으로 바뀐다.</td></tr>
+            <tr><th scope="row">갈 때도 예술로</th><td>지정 블록 완전 파괴</td><td>무작위로 고른 강화 칸 3개를 일반 칸으로 바꾼다.</td></tr>
           </tbody>
         </table></div>
-        <p><strong>완전 파괴 증강은 줄 제거로 해당 조각의 마지막 칸이 사라질 때 조각당 한 번 발동한다.</strong> 여러 칸이 동시에 사라져도 한 번으로 센다. 도둑이나 다른 증강이 마지막 칸을 직접 없애면 발동하지 않는다. 같은 줄 제거로 여러 증강이 발동하면 먼저 획득한 증강부터 실행된다.</p>
+        <p><strong>완전 파괴 증강은 줄 제거로 해당 조각의 마지막 칸이 사라질 때 조각당 한 번 발동한다.</strong> 여러 칸이 동시에 사라져도 한 번으로 센다. 천천히 꾸준히는 같은 줄 제거로 여러 조각이 완전 파괴돼도 효과를 한 번만 적용한다. 도둑이나 다른 증강이 마지막 칸을 직접 없애면 발동하지 않는다. 같은 줄 제거로 여러 증강이 발동하면 먼저 획득한 증강부터 실행된다.</p>
 
         <h3 id="global-ability-list"><a class="n" href="#toc" aria-label="6.4. 상단 목차로 이동" title="상단 목차로 이동">6.4.</a>충전재</h3>
         <p>충전재가 발동하면 아래 줄부터 공극을 채우며, 같은 줄에서는 왼쪽을 우선한다. 기본 효과는 <strong>발동당 1칸</strong>이다. 충전재 증량을 획득할 때마다 발동당 채우는 칸 수가 1칸 늘어난다. 현재 공극 수가 충전량보다 적으면 남은 공극만 채운다.</p>
@@ -435,14 +443,17 @@
       <details class="article-section" id="gimmicks" open><summary><h2><a class="n" href="#toc" aria-label="7. 상단 목차로 이동" title="상단 목차로 이동">7.</a>방해 기믹</h2></summary>
 <p>방해 기믹은 도둑 → 강화 블록 → 거대 블록 순서로 등장하며 이후에도 유지된다.</p>
 <h3 id="thief">7.1. 도둑</h3>
-<p>쌓인 블록이 있는 가장 높은 줄부터 아래로 4줄을 살핀다. 설치 당시의 칸이 모두 남은 일반 블록 가운데 이 범위에 한 칸이라도 걸친 조각을 후보에 한 번씩 넣는다. <a href="#global-augment-list">힘 센 도둑</a>이 적용되면 거대 블록도 같은 조건으로 절도 후보에 포함된다. 후보에서 조각 하나를 무작위로 뽑는다. 절도할 때는 범위 밖에 걸친 칸까지 조각 전체를 제거하고 짧은 애니메이션을 표시한다.</p>
-<p><strong>시작 0%, 단계당 +5%p, 상한 50%.</strong> 예고된 절도가 없는 턴에서 블록 고정과 줄 제거를 마친 뒤 도둑 출현을 독립적으로 추첨한다. 광장의 출현 확률 5%는 유효 추첨 20회당 평균 1회에 해당한다.</p>
-<p><strong>예고는 1턴이다.</strong> 도둑이 출현하면 대상 조각의 원래 색을 글자색으로 써 각 칸에 <code>##</code>를 표시한다. 다음 블록을 고정하고 줄을 제거한 뒤 절도를 처리한다. 2인 모드에서는 그 턴의 줄 가져오기까지 마친 뒤 절도를 판정한다. 그 사이 대상 조각의 칸이 하나라도 파괴되거나 다른 보드로 넘어갔다면 절도를 취소한다. 상단 4줄 조건은 대상을 뽑을 때만 적용한다. 같은 보드에 온전히 남아 있는 조각은 범위 밖으로 이동해도 훔친다. 예고를 처리한 턴의 추첨은 건너뛰고, 그다음 블록을 고정할 때부터 다시 추첨한다.</p>
+<ol>
+  <li><strong>판정 시점과 확률.</strong> 블록을 고정한 턴에 줄 제거·증강 연쇄·스테이지 진행을 마친 뒤, 다음 블록을 생성하기 전에 판정한다. 예고가 없으면 현재 스테이지의 확률로 출현을 추첨한다. 스토리의 마을·광장·시계탑·궁전 기본 출현 확률은 각각 0%·5%·10%·15%다.</li>
+  <li><strong>후보 탐색.</strong> 먼저 세로열마다 가장 위에 있는 칸을 찾는다. 어느 세로열에서든 최상단에 드러난 블록은 후보에서 제외한다. 각 세로열에서 최상단 칸의 바로 아래부터 최대 4줄을 살펴, 그 범위에 칸이 하나라도 있고 현재 보드 전체에 같은 블록 ID의 칸이 4개 이상 남은 조각을 후보에 한 번씩 넣는다. 빈칸과 충전재는 후보에 넣지 않는다. 후보가 없으면 예고 없이 턴을 마친다.</li>
+  <li><strong>예고.</strong> 후보 중 조각 하나를 무작위로 뽑고 블록 ID와 그 시점에 남은 칸 수를 기록한다. 탐색 범위 밖의 칸까지 해당 조각의 모든 칸을 원래 색의 <code>##</code>로 표시하고 예고음을 재생한다.</li>
+  <li><strong>절도 처리.</strong> 다음 블록을 고정한 턴에 줄 처리와 증강을 마친 뒤, 보드 전체에서 같은 ID의 칸 수를 다시 센다. 예고 당시 수와 같으면 해당 칸을 전부 지우고 절도 효과음을 재생한다. 칸 수가 다르면 절도를 취소한다. 절도로 빈칸이 생겨도 그 위의 칸은 그대로 남는다. 예고를 처리한 턴에는 새 대상을 추첨하지 않는다.</li>
+</ol>
 <h3 id="reinforced">7.2. 강화 블록</h3>
 <p><strong>기본 계산값은 −10%에서 시작해 단계마다 10%p 오른다. 실제 확률 범위는 0~100%다.</strong> 시계탑에서는 10%, 궁전에서는 20%다. 각 조각의 강화 여부는 7-bag에 거대 블록을 넣는 추첨과 독립적으로 결정한다. 일반 블록과 거대 블록에 같은 단계별 강화 확률을 적용한다. 당첨되면 조각의 한 칸만 강화한다. 확률이 100%이면 모든 조각이 강화 칸을 하나씩 가진다.</p>
 <p>시계탑에서 일반 블록 100개(400칸)를 생성하면 강화 칸은 평균 10개다. 강화 칸은 첫 제거 판정에서 일반 칸으로 바뀌고, 두 번째 판정에서 사라진다. 강화 칸이 남아도 제거 판정을 받은 줄은 진행도에 1줄로 더한다.</p>
         <p>강화 칸은 NEXT와 조작 중인 블록에 표시한다. 일반 블록은 강화 칸이 있어도 홀드할 수 있다. <a href="#giant">거대 블록</a>의 강화 칸에도 같은 제거 규칙을 적용한다.</p>
-        <p>강화 블록이 포함된 가로줄이 가득 차면, <strong>일반 칸은 지워지고 강화 칸은 그 자리에 남아 일반 칸으로 바뀐다.</strong> 강화 칸 위쪽의 같은 세로열은 제자리에 남는다. 다른 세로열은 일반적인 줄 제거 때처럼 내려온다.</p>
+        <p>강화 블록이 포함된 가로줄이 가득 차면, <strong>일반 칸은 지워지고 강화 칸은 그 자리에 남아 일반 칸으로 바뀐다.</strong> 강화 칸이 있던 자리는 그 세로열의 낙하 거리에 포함하지 않는다. 여러 완성 줄을 함께 처리할 때는 <a href="#line-clear">세로열별 낙하 규칙</a>을 적용한다.</p>
         <p>가로 10칸 중 맨 왼쪽에만 강화 칸이 있으면, 그 세로열의 위쪽 칸은 제자리에 남고 나머지 아홉 세로열은 한 칸씩 내려온다.</p>
         <figure class="board-figure"><div class="board-pair"><div><div class="board-label">제거 전</div><pre class="board-pre" aria-label="제거 전: A와 B 아래 강화 칸 R이 있고, 그 오른쪽으로 가득 찬 줄이 있다.">A.........
 BCDEFGHIJK
@@ -452,7 +463,7 @@ B.........
         <p>제거 판정에 따른 내구도 변화는 <strong>강화 2 → 일반 1 → 제거 0</strong>이다.</p>
         <p>시계탑 스테이지부터 일정 시간마다 보드에 설치된 블록 중 일부를 무작위로 골라 강화 블록으로 바꾸는 방식을 생성 시점 강화의 대안으로 검토 중이다.</p>
 <h3 id="giant">7.3. 거대 블록</h3>
-<p><strong>거대 블록은 일반 블록의 가로와 세로를 각각 2배로 늘린 16칸 조각이다.</strong> 일반 블록의 한 칸이 거대 블록에서는 2×2칸을 차지한다. 거대 블록은 홀드할 수 없다. 이동·회전·낙하·줄 제거는 기본 규칙을 따른다. 강화 여부를 별도로 뽑아 당첨되면 <strong>한 칸만 강화</strong>한다.</p>
+<p><strong>거대 블록은 일반 블록의 가로와 세로를 각각 2배로 늘린 16칸 조각이다.</strong> 일반 블록의 한 칸이 거대 블록에서는 2×2칸을 차지한다. 거대 블록은 전역 증강 <a href="#augment-strongman">천하장사</a>를 선택한 뒤에만 홀드할 수 있다. 이동·회전·낙하·줄 제거는 기본 규칙을 따른다. 강화 여부를 별도로 뽑아 당첨되면 <strong>한 칸만 강화</strong>한다.</p>
 <h4>7-bag 구성</h4>
 <ol><li>새 7-bag을 만들 때 거대 블록을 넣을지 한 번 추첨한다. 기본 포함 확률은 궁전에 해당하는 난이도 4단계부터 무한 모드까지 <strong>7-bag당 14%</strong>다. 조각 50개당 거대 블록이 평균 1개 등장한다.</li><li>기본 블록 7종을 한 번씩 섞어 바구니를 구성한다. 거대 블록이 당첨되면 7자리 중 한 자리를 무작위로 골라 해당 모양의 일반 조각을 거대 조각으로 바꾼다. 바구니 하나에는 거대 조각이 최대 1개 들어간다.</li><li>바구니의 조각을 순서대로 꺼낸다. 각 조각의 강화 여부는 거대 블록 추첨과 독립적으로 결정한다.</li><li>조각 7개를 모두 꺼내면 다음 7-bag을 만든다.</li></ol>
 </details>
@@ -475,7 +486,7 @@ B.........
         <figure class="screen-figure">
           <div class="screen-frame" tabindex="0" role="region" aria-label="1인 스토리 플레이 화면">
             <pre class="screen-ascii" role="img" aria-label="1인 스토리 플레이 화면"> SCORE 1200      LINES 10/80     STAGE 1/4 Village           BUILD 10/20 50%
-                                                       BLOCK KINGDOM / STORY
+                                                       Tetrebar / STORY
 
 
 
@@ -549,7 +560,7 @@ B.........
         <figure class="screen-figure">
           <div class="screen-frame" tabindex="0" role="region" aria-label="1인 스토리 증강 선택 화면">
             <pre class="screen-ascii" role="img" aria-label="1인 스토리 증강 선택 화면"> SCORE 1200      LINES 10/80     STAGE 1/4 Village           BUILD 10/20 50%
-                                                       BLOCK KINGDOM / STORY
+                                                       Tetrebar / STORY
 
 
 
@@ -564,14 +575,14 @@ B.........
  +----------+#### . . . . . . . . . .####+----------+  ##                                                ##
              +--------------------------+              ##                                                ##
              |<span class="screen-card-copy"> 보너스 지급              </span>|              ##                                                ##
-             |<span class="screen-card-copy"> 한 번에 4줄 제거 시      </span>|              ##                                                ##
+             |<span class="screen-card-copy"> 한 번에 2줄 이상 제거 시 </span>|              ##                                                ##
              |<span class="screen-card-copy"> 충전재 발동              </span>|              ##     /____\         /______\        /____\||    ##
              +--------------------------+              ##    /______\       /________\      /______\|    ##
              #### . . . . . . . . . .####              ##   /________\    /____________\   /________\    ##
              +--------------------------+              ## /____________\  | []  o  []  |  /____________\ ##
              |<span class="screen-card-copy"> 냉각제                   </span>|              ## | []      [] |  |     __     |  |  []    []  | ##
              |<span class="screen-card-copy"> 자동 낙하 속도           </span>|              ## |     __     |  | [] |  | [] |  |     __     | ##
-             |<span class="screen-card-copy"> 20% 감소                 </span>|              ## |    |  |    |  |    |  |    |  |    |  |    | ##
+             |<span class="screen-card-copy"> 30% 감소                 </span>|              ## |    |  |    |  |    |  |    |  |    |  |    | ##
              +--------------------------+              ## |____|__|____|  |____|__|____|  |____|__|____| ##
              ####JJJJSSSS .OOOOLLLLLL####              ## |============|      /    \      |============| ##
              ####IIIISSSS .OOOOZZZZ .####              ##    ..    ..        /______\        ..    ..    ##
@@ -590,10 +601,10 @@ B.........
       <details class="article-section" id="references" open><summary><h2><a class="n" href="#toc" aria-label="10. 상단 목차로 이동" title="상단 목차로 이동">10.</a>관련 자료</h2></summary>
         <ol class="reference-list"><li><a href="../project/객지프_3주차_회의록.pdf">객지프 3주차 회의록</a> · 2026-11-18. 화면과 스테이지 구성(1쪽), 스토리 연출·증강·누적 기믹(2쪽), 화면 배치와 추가 논의(3쪽).</li><li><a href="https://studylib.net/doc/27262492/2009-tetris-design-guideline">테트리스 설계 가이드 (2009)</a> · §5.7의 고정 지연과 이동·회전 한도, 부록 A1.2.3의 재접촉 규칙을 참고했다.</li></ol>
       </details>
-      <footer class="doc-footer">블럭 왕국 재건 · 팀 기획 위키</footer>
+      <footer class="doc-footer">Tetrebar · 팀 기획 위키</footer>
     </main>
     <aside class="sidebar" aria-label="문서 안내">
-      <div class="side-box"><div class="side-title">문서 안내</div><div class="side-body"><p><strong>블럭 왕국 재건</strong><br>스토리 모드 및 시스템 기획</p><p><span class="tag tag-fixed">규칙 정리</span></p><p class="side-caption">기준일 2026.11.23<br>각 제목을 누르면 해당 항목을 접거나 펼칠 수 있다.</p></div></div>
+      <div class="side-box"><div class="side-title">문서 안내</div><div class="side-body"><p><strong>Tetrebar</strong><br>스토리 모드 및 시스템 기획</p><p><span class="tag tag-fixed">규칙 정리</span></p><p class="side-caption">기준일 2026.12.02<br>각 제목을 누르면 해당 항목을 접거나 펼칠 수 있다.</p></div></div>
       <div class="side-box"><div class="side-title">스토리 진행 기준</div><div class="side-body"><div class="side-stat"><span>전체 구간</span><strong>4구간</strong></div><div class="side-stat"><span>일반 모드</span><strong>20줄씩 · 총 80줄</strong></div><div class="side-stat"><span>디버깅 모드</span><strong>10줄씩 · 총 40줄</strong></div><div class="side-stat"><span>증강 선택</span><strong>구간당 2회 · 총 8회</strong></div><p class="side-caption">새 기믹과 관련 증강을 같은 구간에서 해금</p></div></div>
       <div class="side-box"><div class="side-title">바로 보기</div><ul class="quick-list"><li><a href="#progression">스토리 진행표</a></li><li><a href="#augments">증강 목록과 후보 풀</a></li><li><a href="#reinforced">강화 블록의 줄 제거</a></li><li><a href="#modes">클리어와 해금</a></li><li><a href="#references">관련 자료</a></li></ul></div>
     </aside>
