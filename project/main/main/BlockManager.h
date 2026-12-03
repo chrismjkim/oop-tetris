@@ -6,6 +6,8 @@
 #include "Cell.h"
 #include <array>
 #include <functional>
+#include <optional>
+#include <utility>
 #include <vector>
 #include "Util.h"
 
@@ -14,6 +16,11 @@ using std::vector;
 struct LineClearResult {
 	int lines = 0;
 	int downgradedReinforcedCount = 0;
+};
+
+struct SlamCrush {
+	int blockId = 0;
+	int column = -1;
 };
 
 // 블록 생성 및 블록 개체 관리
@@ -25,6 +32,7 @@ private:
 	int blocks = 0;
 	array<array<CellPtr, COL>, ROW> cellList{};
 	bool paused = false;
+	bool slamEnabled = false;
 	SevenBag sevenBag = SevenBag();
 	Block currentBlock;
 	Block emptyBlock = Block();
@@ -36,6 +44,8 @@ private:
 	Block takeNextBlock();
 	bool moveBlock(int dr, int dc);
 	bool canOccupyCell(int row, int col, int ignoredBlockId = 0) const;
+	bool canSlam() const;
+	bool canDescendTo(int nextRow, std::optional<std::pair<int, int>>& crushedCell) const;
 	
 public:
 	BlockManager() = default;
@@ -55,12 +65,14 @@ public:
 	const array<array<CellPtr, COL>, ROW>& getCellList() const;
 	void setCell(int r, int c, const CellPtr& cell);
 	bool isInside(const int row, const int col, const int i, const int j) const;
-	bool moveDown();
+	bool moveDown(SlamCrush* crush = nullptr);
 	bool moveLeft();
 	bool moveRight();
 	bool rotateBlock();
 	bool holdBlock(bool allowGiantHold = false);
-	bool dropBlock();
+	bool dropBlock(SlamCrush* crush = nullptr);
+	void enableSlam() { slamEnabled = true; }
+	bool isSlamEnabled() const { return slamEnabled; }
 	bool isGameOver();
 	bool isCurrentBlockAboveBoard() const;
 	Block& getCurrentBlock() { return currentBlock; }
@@ -69,7 +81,7 @@ public:
 	const Block& getNextBlock();
 	const Block& getGhostBlock();
 	int clearFullLines(bool* downgradedReinforced = nullptr);
-	LineClearResult clearFullLinesWithResult(const std::function<void()>& beforeRemoval = {});
+	LineClearResult clearFullLinesWithResult(const std::function<void(int)>& beforeRemoval = {});
 	SevenBag& getSevenBag() { return sevenBag; }
 	Block& getPendingSpawn() { return pendingSpawn; }
 };

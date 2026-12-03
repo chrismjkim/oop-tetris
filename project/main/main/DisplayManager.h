@@ -34,7 +34,7 @@ public:
 	void gotoxyFromRC(int row, int col);
 	void showLogo();
 	void showOpeningCutScene();
-	int showKeys(int maxLevel = 8);
+	int showKeys(int maxLevel = 5);
 	void showBlock(Block& block);
 	void showGameBoard();
 	void showLayout(int stage, int starFrame, int revealedRows);

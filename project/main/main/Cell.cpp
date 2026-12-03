@@ -1,5 +1,7 @@
 ﻿#include "Cell.h"
-Cell::Cell(int id, int color) : Cell(CellState::NORMAL, id, color, false, false) {}
+Cell::Cell(int id, int color, bool fromGiantBlock) : Cell(CellState::NORMAL, id, color, false, false) {
+	this->fromGiantBlock = fromGiantBlock;
+}
 
 Cell::Cell(CellState type, int id, int color, bool isReinforced=false, bool isThiefTargeted=false) 
 	: type(type), blockid(id), color(color), isReinforced(isReinforced), isThiefTargeted(isThiefTargeted) {}

@@ -13,7 +13,7 @@ private:
 public:
     bool hasPendingTarget() const { return targetBlockId != 0; }
     int stealTargetBlock(BlockManager& board);
-    int tryTargetBlock(float rate, BlockManager& board); // 블럭을 타겟팅하고 타겟 블럭 id 반환
+    int tryTargetBlock(float rate, BlockManager& board, bool canStealGiantBlocks = false); // 블럭을 타겟팅하고 타겟 블럭 id 반환
     void setThiefRate(); 
     int targetBlock();     
     int setTargetCellCount();  

@@ -2,6 +2,7 @@
 
 #include "TrgOnAcquire.h"
 #include "TrgOnBlockAction.h"
+#include "TrgOnEvent.h"
 #include "TrgOnBoardFull.h"
 #include "TrgOnMultiLineClear.h"
 #include "TrgOnStageGimmick.h"
@@ -107,6 +108,16 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		[](const ITrigger&) -> string {
 			return "줄 반입";
 		}
+	});
+
+	registerTriggerFactory({
+		"trg_block_stolen",
+		StageGimmick::THIEF,
+		TriggerCategory::THIEF_STOLEN,
+		[]() -> unique_ptr<ITrigger> {
+			return make_unique<TrgOnEvent>(Events::ON_BLOCK_STOLEN);
+		},
+		[](const ITrigger&) -> string { return "절도 성공"; }
 	});
 
 	// 4. 기획서 추가 트리거 (2줄 이상 동시 제거, 보드 70% 이상 점유)

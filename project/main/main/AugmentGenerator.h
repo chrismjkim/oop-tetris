@@ -29,6 +29,7 @@ enum class TriggerCategory
 	PASSIVE_ACQUIRE,  // 획득 시 즉시·지속 적용
 	ACTIVE_PLACE,     // 블록 고정 시 (인접 칸 조작 효과 호환)
 	ACTIVE_GENERAL,   // 일반 발동형 (파괴·홀드·절도 취소·강화 약화·줄 반입 등)
+	THIEF_STOLEN,       // 절도 성공 전용
 	GIANT_SPAWN_FAIL, // 거대 블록 생성 실패 전용
 };
 

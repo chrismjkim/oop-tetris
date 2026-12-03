@@ -10,15 +10,17 @@ private:
 	int color;
 	bool isReinforced;
 	bool isThiefTargeted;
+	bool fromGiantBlock = false;
 public:
 	Cell()=default;
-	Cell(int id, int color);
+	Cell(int id, int color, bool fromGiantBlock = false);
 	Cell(CellState type, int id, int color, bool isReinforced, bool isThiefTargeted);
 	void setType(CellState type);
 	CellState getType();
 	int getBlockId() const;
 	int getColor();
 	bool getIsReinforced() const { return isReinforced; }
+	bool isFromGiantBlock() const { return fromGiantBlock; }
 	bool getIsThiefTargeted() const { return isThiefTargeted; }
 	void setIsThiefTargeted(bool targeted) { isThiefTargeted = targeted; }
 

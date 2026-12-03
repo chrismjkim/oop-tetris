@@ -16,14 +16,7 @@ public:
 		: speedMultiplier((std::clamp)(speedMultiplier, 0.1f, 1.0f)) {}
 
 	bool execute(GameContext& ctx) override {
-		constexpr int permanentPieces = 999999;
-		if (ctx.cooledPiecesRemaining > 0 && ctx.cooledSpeedMultiplier > 0.0f) {
-			ctx.cooledSpeedMultiplier = (std::max)(0.1f, ctx.cooledSpeedMultiplier * speedMultiplier);
-		}
-		else {
-			ctx.cooledSpeedMultiplier = speedMultiplier;
-		}
-		ctx.cooledPiecesRemaining = (std::max)(ctx.cooledPiecesRemaining, permanentPieces);
+		ctx.coolantMultiplier = (std::max)(0.1f, ctx.coolantMultiplier * speedMultiplier);
 		return true;
 	}
 

@@ -33,7 +33,10 @@ static constexpr AugmentCardInfo importedFillInfo{
 	"eff_fill_void", L"반입 공극 충전", L"상대 줄 반입 시", L"반입 줄 공극 1칸 채움"
 };
 
-static constexpr std::array<AugmentCardInfo, 9> additionalCardInfo{{
+static constexpr std::array<AugmentCardInfo, 12> additionalCardInfo{{
+	{ "eff_slam", L"내리꽂기", L"거대 블록 아래 1칸 파괴", L"자동 낙하 속도 20% 증가" },
+	{ "eff_insurance", L"손해보험", L"도둑 절도 성공 시", L"충전재 1회 발동" },
+	{ "eff_strong_thief", L"힘 센 도둑", L"도둑의 절도 대상에", L"거대 블록 추가" },
 	{ "eff_bonus_fill", L"보너스 지급", L"한 번에 2줄 이상 제거", L"충전재 1회 발동" },
 	{ "eff_coolant", L"냉각제", L"자동 낙하 속도", L"50% 감소" },
 	{ "eff_cctv", L"CCTV 설치", L"도둑 출현 확률", L"50% 감소 (곱연산)" },

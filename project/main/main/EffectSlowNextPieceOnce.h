@@ -24,8 +24,7 @@ public:
 		lastTurnId = ctx.event.turnId;
 		lastIsFromFiller = ctx.event.isFromFiller;
 
-		ctx.cooledPiecesRemaining = 1;
-		ctx.cooledSpeedMultiplier = speedMultiplier;
+		ctx.setTemporaryFallSpeed(FallSpeedSource::STEADY, 1, speedMultiplier);
 		return true;
 	}
 

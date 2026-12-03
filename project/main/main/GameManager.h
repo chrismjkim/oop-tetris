@@ -33,8 +33,8 @@ private:
 	bool gameCleared = false;
 	bool endingShown = false;
 	bool linesClearedSinceSpawn = false;
-	bool currentPieceCooled = false;
-	bool heldPieceCooled = false;
+	float currentPieceFallSpeedMultiplier = 1.0f;
+	float heldPieceFallSpeedMultiplier = 1.0f;
 	unordered_map<int, BlockType> placedBlockTypes;
 
 	BlockManager bm;
@@ -80,6 +80,7 @@ private:
 	void handleStageProgressCheck(const GameEventData& data);
 	void handleResolveThief();
 	void handleBlockStolen(const GameEventData& data);
+	void handleSlamCellDestroyed(const GameEventData& data);
 	static void handleThiefWarning();
 	void handleSpawnRequested();
 	void handleBlockCreated();
@@ -102,8 +103,9 @@ private:
 	void showHUDAndBoard();
 	void showBoardWithCurrentBlock();
 	void showNextAndBoard();
-	void consumeCoolingForNewPiece();
+	void consumeFallSpeedForNewPiece();
 	void publishBlockPlacement(const GameEventData& data);
+	void publishSlamCrush(const SlamCrush& crush);
 	void advanceStage(const GameEventData& data);
 	void dispatchDestroyedBlocks(const GameEventData& clear);
 

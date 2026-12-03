@@ -22,7 +22,7 @@ Block::Block(BlockType type, int blockid, bool isGiant)
 			for (int j = 0; j < 4; j++)
 			{
 				if (arr[i][j]) {
-					cells[i][j] = std::make_shared<Cell>(blockid, color);
+					cells[i][j] = std::make_shared<Cell>(blockid, color, giant);
 				}
 			}
 		}

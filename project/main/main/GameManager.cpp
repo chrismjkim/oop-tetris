@@ -40,6 +40,7 @@ void GameManager::subscribeTurnEvents() {
 	em.Subscribe(Events::CHECK_STAGE_PROGRESS, [this](const GameEventData& data) { handleStageProgressCheck(data); });
 	em.Subscribe(Events::RESOLVE_THIEF, [this]() { handleResolveThief(); });
 	em.Subscribe(Events::ON_BLOCK_STOLEN, [this](const GameEventData& data) { handleBlockStolen(data); });
+	em.Subscribe(Events::ON_CELL_CRUSHED, [this](const GameEventData& data) { handleSlamCellDestroyed(data); });
 	em.Subscribe(Events::ON_THIEF_WARNING, []() { handleThiefWarning(); });
 	em.Subscribe(Events::SPAWN_REQUESTED, [this]() { handleSpawnRequested(); });
 	em.Subscribe(Events::ON_CREATE_BLOCK, [this]() { handleBlockCreated(); });
@@ -61,14 +62,8 @@ void GameManager::setupAugmentCallbacks() {
 	ctx.requestFillerLineCheck = [this]() { handleFillerLineCheckRequested(); };
 }
 
-void GameManager::consumeCoolingForNewPiece() {
-	if (ctx.cooledPiecesRemaining > 0) {
-		currentPieceCooled = true;
-		ctx.cooledPiecesRemaining--;
-	}
-	else {
-		currentPieceCooled = false;
-	}
+void GameManager::consumeFallSpeedForNewPiece() {
+	currentPieceFallSpeedMultiplier = ctx.consumeTemporaryFallSpeed();
 }
 
 void GameManager::dispatchDestroyedBlocks(const GameEventData& clear) {
@@ -230,7 +225,7 @@ void GameManager::resolveThief() {
 		return;
 	}
 	const float thiefRate = sm.getCurrentStageData().getThiefRate() * ctx.thiefRateMultiplier;
-	data.blockId = thief.tryTargetBlock(thiefRate, bm);
+	data.blockId = thief.tryTargetBlock(thiefRate, bm, ctx.canStealGiantBlocks);
 	if (data.blockId != 0) em.Publish(Events::ON_THIEF_WARNING, data);
 }
 
@@ -242,8 +237,9 @@ void GameManager::init() {
 	sm.setCurrentStage(0);
 	int step = 20;
 	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, 1 * step));
-	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 2 * step, 0.05f));
-	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3 * step, 0.10f, 0.10f));
-	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 4 * step, 0.15f, 0.20f));
+	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 2 * step, 0.1f));
+	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3 * step, 0.15f, 0.10f));
+	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 4, 4 * step, 0.2f, 0.20f));
+	sm.addNewStage(Stage("궁전", StageArt[3], StageGimmickSet::palace(), 5, 999999, 0.3f, 0.3f));
 }
 #pragma endregion

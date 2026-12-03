@@ -1,4 +1,6 @@
 ﻿#include <Windows.h>
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include "GameManager.h"
 #include "Sound.h"
@@ -26,15 +28,14 @@ void GameManager::handleStartRound() {
 	lines = 0;
 	turnId = 0;
 	tick = 0;
-	currentPieceCooled = false;
-	heldPieceCooled = false;
+	currentPieceFallSpeedMultiplier = 1.0f;
+	heldPieceFallSpeedMultiplier = 1.0f;
 	placedBlockTypes.clear();
 	linesClearedSinceSpawn = false;
 	ctx.dirtyVoidColumns.fill(true);
-	ctx.cooledPiecesRemaining = 0;
 	ctx.event = AugmentEventData{};
 
-	sm.setCurrentStage(dm.showKeys(4) - 1);
+	sm.setCurrentStage(dm.showKeys(5) - 1);
 	const Stage stage = sm.getCurrentStageData();
 	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
 	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
@@ -97,10 +98,9 @@ void GameManager::handleFrameInput(Inputs input) {
 
 void GameManager::handleSoftDrop() {
 	if (bm.isPaused()) return;
-	int fallInterval = 20;
-	if (currentPieceCooled && ctx.cooledSpeedMultiplier > 0.0f) {
-		fallInterval = (std::max)(1, static_cast<int>(std::lround(20.0f / ctx.cooledSpeedMultiplier)));
-	}
+	const float slamMultiplier = bm.isSlamEnabled() ? 1.2f : 1.0f;
+	const float speedMultiplier = ctx.coolantMultiplier * currentPieceFallSpeedMultiplier * slamMultiplier;
+	const int fallInterval = (std::max)(1, static_cast<int>(std::lround(20.0f / speedMultiplier)));
 	if (++tick >= fallInterval) {
 		tick = 0;
 		em.Publish(Events::STEP_DOWN_REQUESTED);
@@ -113,7 +113,9 @@ void GameManager::handleMoveRequested(const GameEventData& data) {
 }
 
 void GameManager::handleStepDownRequested() {
-	if (bm.moveDown()) {
+	SlamCrush crush;
+	if (bm.moveDown(&crush)) {
+		publishSlamCrush(crush);
 		em.Publish(Events::ON_MOVE_BLOCK, blockEventData(bm.getCurrentBlock(), turnId));
 	}
 	else {
@@ -128,7 +130,9 @@ void GameManager::handleRotateRequested() {
 }
 
 void GameManager::handleHardDropRequested() {
-	if (bm.dropBlock()) {
+	SlamCrush crush;
+	if (bm.dropBlock(&crush)) {
+		publishSlamCrush(crush);
 		auto data = blockEventData(bm.getCurrentBlock(), turnId + 1);
 		data.hardDrop = true;
 		em.Publish(Events::ON_HARD_DROP, data);
@@ -157,6 +161,16 @@ void GameManager::handleHardDrop(const GameEventData& data) {
 	publishBlockPlacement(data);
 }
 
+void GameManager::publishSlamCrush(const SlamCrush& crush) {
+	if (crush.column < 0) return;
+
+	GameEventData data;
+	data.blockId = crush.blockId;
+	data.crushedColumn = crush.column;
+	data.turnId = turnId;
+	em.Publish(Events::ON_CELL_CRUSHED, data);
+}
+
 void GameManager::publishBlockPlacement(const GameEventData& data) {
 	if (bm.isCurrentBlockAboveBoard()) {
 		bm.removeBlock(bm.getCurrentBlock());
@@ -178,11 +192,11 @@ void GameManager::handleFinishHold(const GameEventData& data) {
 	bm.appendBlock(bm.getCurrentBlock());
 	ctx.dirtyVoidColumns.fill(true);
 	if (data.firstHold) {
-		heldPieceCooled = currentPieceCooled;
-		consumeCoolingForNewPiece();
+		heldPieceFallSpeedMultiplier = currentPieceFallSpeedMultiplier;
+		consumeFallSpeedForNewPiece();
 	}
 	else {
-		std::swap(currentPieceCooled, heldPieceCooled);
+		std::swap(currentPieceFallSpeedMultiplier, heldPieceFallSpeedMultiplier);
 	}
 	dm.showHold(bm.getHeldBlock());
 	showNextAndBoard();
@@ -198,9 +212,13 @@ void GameManager::handleBlockPlaced(const GameEventData& data) {
 }
 
 void GameManager::handleLineCheck(GameEventData data) {
-	const auto result = data.isFromFiller
-		? bm.clearFullLinesWithResult(ctx.onFillerLineClearDelay)
-		: bm.clearFullLinesWithResult();
+	const auto result = bm.clearFullLinesWithResult([&](int clearedLines) {
+		if (data.isFromFiller && ctx.onFillerLineClearDelay) ctx.onFillerLineClearDelay();
+		if (bm.isSlamEnabled()) {
+			dm.showCells(bm.getCellList());
+			Sleep(250 * clearedLines);
+		}
+	});
 	data.clearedLines = result.lines;
 	data.downgradedReinforcedCount = result.downgradedReinforcedCount;
 	if (data.clearedLines > 0) {
@@ -240,6 +258,20 @@ void GameManager::handleBlockStolen(const GameEventData& data) {
 	Sound::instance().play(SoundCue::Thief);
 }
 
+void GameManager::handleSlamCellDestroyed(const GameEventData& data) {
+	ctx.dirtyVoidColumns[data.crushedColumn] = true;
+	if (placedBlockTypes.find(data.blockId) == placedBlockTypes.end()) return;
+
+	for (const auto& row : bm.getCellList()) {
+		if (std::any_of(row.begin(), row.end(), [&](const CellPtr& cell) {
+			return cell != nullptr && cell->getBlockId() == data.blockId;
+		})) {
+			return;
+		}
+	}
+	placedBlockTypes.erase(data.blockId);
+}
+
 void GameManager::handleThiefWarning() {
 	Sound::instance().play(SoundCue::ThiefWarn);
 }
@@ -254,7 +286,7 @@ void GameManager::handleSpawnRequested() {
 }
 
 void GameManager::handleBlockCreated() {
-	consumeCoolingForNewPiece();
+	consumeFallSpeedForNewPiece();
 	bm.appendBlock(bm.getCurrentBlock());
 	showNextAndBoard();
 	if (std::exchange(linesClearedSinceSpawn, false)) {

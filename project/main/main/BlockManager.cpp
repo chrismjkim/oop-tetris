@@ -32,6 +32,7 @@ bool BlockManager::isInside(const int row, const int col, const int i, const int
 
 void BlockManager::resetBlocks() {
 	cellList = {};
+	slamEnabled = false;
 	currentBlock = Block{};
 	sevenBag.clearBag();
 	resetOffBoardBlocks();
@@ -43,7 +44,7 @@ int BlockManager::clearFullLines(bool* downgradedReinforced) {
 	return result.lines;
 }
 
-LineClearResult BlockManager::clearFullLinesWithResult(const std::function<void()>& beforeRemoval) {
+LineClearResult BlockManager::clearFullLinesWithResult(const std::function<void(int)>& beforeRemoval) {
 	// 가득찬 줄을 한 번에 지우고 한 번에 내리기
 	array<bool, ROW> fullRows{};
 	LineClearResult result;
@@ -66,7 +67,7 @@ LineClearResult BlockManager::clearFullLinesWithResult(const std::function<void(
 	}
 
 	if (result.lines == 0) return result;
-	if (beforeRemoval) beforeRemoval();
+	if (beforeRemoval) beforeRemoval(result.lines);
 
 	// 각 칸에 대해 낙하 거리를 검사
 	for (int c = 0; c < COL; c++) {
@@ -234,9 +235,18 @@ bool BlockManager::holdBlock(bool allowGiantHold) {
 	return true;
 }
 
-bool BlockManager::dropBlock() {
-    const int distance = ghostBlock.getRow() - currentBlock.getRow();
-    return moveBlock(distance, 0);
+bool BlockManager::dropBlock(SlamCrush* crush) {
+	if (crush) *crush = {};
+	const int landingRow = ghostBlock.getRow();
+	if (!canSlam()) {
+		return moveBlock(landingRow - currentBlock.getRow(), 0);
+	}
+	while (currentBlock.getRow() < landingRow) {
+		SlamCrush stepCrush;
+		if (!moveDown(&stepCrush)) return false;
+		if (crush && stepCrush.column >= 0) *crush = stepCrush;
+	}
+	return true;
 }
 
 // 다음 블럭을 설치할 수 없으면 게임오버
@@ -257,27 +267,38 @@ bool BlockManager::isCurrentBlockAboveBoard() const {
 	return false;
 }
 
-void BlockManager::calculateGhostBlock() {
-	const Block& block = currentBlock;
-	ghostBlock = block;
-	if (block.getBlockid() == 0) {
-		return;
-	}
+bool BlockManager::canSlam() const {
+	return slamEnabled && currentBlock.isGiant() && !currentBlock.hasSlammed();
+}
 
-	const auto& cells = block.getCells();
-	const int col = block.getCol();
-	for (int nextRow = block.getRow() + 1; nextRow < ROW; ++nextRow) {
-		for (int i = 0; i < 4; ++i) {
-			for (int j = 0; j < 4; ++j) {
-				if (cells[i][j] == nullptr) {
-					continue;
-				}
-				if (!canOccupyCell(nextRow + i, col + j, block.getBlockid())) {
-					return;
-				}
-			}
+bool BlockManager::canDescendTo(int nextRow, std::optional<std::pair<int, int>>& crushedCell) const {
+	const auto& cells = currentBlock.getCells();
+	auto obstacle = crushedCell;
+	for (int i = 0; i < 4; ++i) {
+		for (int j = 0; j < 4; ++j) {
+			if (cells[i][j] == nullptr) continue;
+			const int row = nextRow + i;
+			const int col = currentBlock.getCol() + j;
+			if (canOccupyCell(row, col, currentBlock.getBlockid())) continue;
+			if (!isInside(row, col, 0, 0)) return false;
+			const auto position = std::make_pair(row, col);
+			if (obstacle == position) continue;
+			if (!canSlam() || obstacle.has_value()) return false;
+			obstacle = position;
 		}
-		ghostBlock.setPos(nextRow, col);
+	}
+	crushedCell = obstacle;
+	return true;
+}
+
+void BlockManager::calculateGhostBlock() {
+	ghostBlock = currentBlock;
+	if (currentBlock.getBlockid() == 0) return;
+
+	std::optional<std::pair<int, int>> crushedCell;
+	for (int nextRow = currentBlock.getRow() + 1; nextRow < ROW; ++nextRow) {
+		if (!canDescendTo(nextRow, crushedCell)) return;
+		ghostBlock.setPos(nextRow, currentBlock.getCol());
 	}
 }
 
@@ -293,8 +314,20 @@ const Block& BlockManager::getNextBlock() {
 	return pendingSpawn.getBlockid() != 0 ? pendingSpawn : sevenBag.top();
 }
 
-// 기존 함수들은 한 줄로 연결
-bool BlockManager::moveDown() { return moveBlock(1, 0); }
+bool BlockManager::moveDown(SlamCrush* crush) {
+	if (crush) *crush = {};
+	if (!canSlam()) return moveBlock(1, 0);
+
+	std::optional<std::pair<int, int>> crushedCell;
+	if (!canDescendTo(currentBlock.getRow() + 1, crushedCell)) return false;
+	if (crushedCell) {
+		const auto [row, col] = *crushedCell;
+		if (crush) *crush = {cellList[row][col]->getBlockId(), col};
+		setCell(row, col, nullptr);
+		currentBlock.markSlammed();
+	}
+	return moveBlock(1, 0);
+}
 bool BlockManager::moveLeft() { return moveBlock(0, -1); }
 bool BlockManager::moveRight() { return moveBlock(0, 1); }
 

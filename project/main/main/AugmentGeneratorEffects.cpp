@@ -31,8 +31,61 @@ static bool isPlaceTrigger(const TriggerFactory& tf, const ITrigger& trigger) {
 	return false;
 }
 
+namespace {
+
+class EffectSlam : public IEffect {
+public:
+	bool execute(GameContext& ctx) override {
+		ctx.bm.enableSlam();
+		return true;
+	}
+
+	string getEffectKey() const override { return "slam"; }
+};
+
+class EffectStrongThief : public IEffect {
+public:
+	bool execute(GameContext& ctx) override {
+		ctx.canStealGiantBlocks = true;
+		return true;
+	}
+
+	string getEffectKey() const override { return "strong_thief"; }
+};
+
+}
+
 void AugmentGenerator::registerDefaultEffectPool() {
 	effectPool.clear();
+
+	registerEffectFactory({
+		"eff_slam", StageGimmick::GIANT_BLOCK, true, false, false,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
+		},
+		[](const ITrigger&) -> unique_ptr<IEffect> { return make_unique<EffectSlam>(); },
+		[](const IEffect&) -> string { return "내리꽂기"; }
+	});
+
+	registerEffectFactory({
+		"eff_insurance", StageGimmick::THIEF, false, false, false,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.category == TriggerCategory::THIEF_STOLEN;
+		},
+		[](const ITrigger&) -> unique_ptr<IEffect> {
+			return make_unique<EffectFillVoid>(VoidFillScope::ALL_BOARD, 1);
+		},
+		[](const IEffect&) -> string { return "손해보험"; }
+	});
+
+	registerEffectFactory({
+		"eff_strong_thief", StageGimmick::GIANT_BLOCK, true, false, false,
+		[](const TriggerFactory& tf, const ITrigger&) {
+			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
+		},
+		[](const ITrigger&) -> unique_ptr<IEffect> { return make_unique<EffectStrongThief>(); },
+		[](const IEffect&) -> string { return "힘 센 도둑"; }
+	});
 
 	// 1. 공극 충전재 채우기 (모든 액티브 트리거와 호환, 줄 반입 트리거일 때는 반입 줄 범위 적용)
 	registerEffectFactory({
@@ -236,7 +289,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return tf.id == "trg_board_high";
 		},
 		[](const ITrigger&) -> unique_ptr<IEffect> {
-			return make_unique<EffectSlowFallSpeed>(1, 0.5f);
+			return make_unique<EffectSlowFallSpeed>(1, 0.5f, FallSpeedSource::PANIC);
 		},
 		[](const IEffect&) -> string {
 			return "패닉하지 않기";

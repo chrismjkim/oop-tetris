@@ -13,6 +13,13 @@
 using std::array;
 using std::vector;
 
+enum class FallSpeedSource { SLOW_FALL, PANIC, STEADY, COUNT };
+
+struct TemporaryFallSpeed {
+	int piecesRemaining = 0;
+	float multiplier = 1.0f;
+};
+
 // GameManager와 증강이 공유하는 게임 상태와 현재 이벤트 정보
 struct GameContext
 {
@@ -32,9 +39,9 @@ struct GameContext
 	int fillerAmount = 0; // 충전재 발동 당 충전량
 	bool hasFillerAugment = false;
 
-	// 자동 낙하 속도 감속(냉각) 상태
-	int cooledPiecesRemaining = 0;
-	float cooledSpeedMultiplier = 0.8f;
+	float coolantMultiplier = 1.0f;
+	array<TemporaryFallSpeed, static_cast<std::size_t>(FallSpeedSource::COUNT)> temporaryFallSpeeds{};
+	bool canStealGiantBlocks = false;
 
 	// 확률 조정 지속 효과 상태
 	float thiefRateMultiplier = 1.0f;      // 도둑 출현률 변화
@@ -57,6 +64,21 @@ struct GameContext
 		dirtyVoidColumns.fill(true);
 	}
 
+	void setTemporaryFallSpeed(FallSpeedSource source, int pieces, float multiplier) {
+		temporaryFallSpeeds[static_cast<std::size_t>(source)] = {pieces, multiplier};
+	}
+
+	float consumeTemporaryFallSpeed() {
+		float multiplier = 1.0f;
+		for (auto& effect : temporaryFallSpeeds) {
+			if (effect.piecesRemaining > 0) {
+				multiplier *= effect.multiplier;
+				--effect.piecesRemaining;
+			}
+		}
+		return multiplier;
+	}
+
 	void resetAugmentState() {
 		scoreMultiplier = 1.0f;
 		for (auto& row : isVoid) {
@@ -65,8 +87,9 @@ struct GameContext
 		dirtyVoidColumns.fill(true);
 		fillerAmount = 0;
 		hasFillerAugment = false;
-		cooledPiecesRemaining = 0;
-		cooledSpeedMultiplier = 0.8f;
+		coolantMultiplier = 1.0f;
+		temporaryFallSpeeds = {};
+		canStealGiantBlocks = false;
 		thiefRateMultiplier = 1.0f;
 		reinforceRateMultiplier = 1.0f;
 		emergencyCompressionUsed = false;

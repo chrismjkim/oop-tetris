@@ -48,6 +48,7 @@ enum class Events
 	FINISH_SELECTION,
 	GAME_CLEAR,
 	GAME_DEFEAT,
+	ON_CELL_CRUSHED,
 };
 
 struct AugmentEventData
@@ -93,4 +94,5 @@ struct GameEventData : AugmentEventData
 	Events augmentSource = Events::NONE;
 	bool firstHold = false;
 	bool hardDrop = false;
+	int crushedColumn = -1;
 };

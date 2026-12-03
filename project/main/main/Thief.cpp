@@ -50,7 +50,7 @@ int Thief::stealTargetBlock(BlockManager& board) {
     return blockId;
 }
 
-int Thief::tryTargetBlock(float rate, BlockManager& board) {
+int Thief::tryTargetBlock(float rate, BlockManager& board, bool canStealGiantBlocks) {
     const double roll = rand() / (RAND_MAX + 1.0);
     if (roll >= rate) {
         return 0;
@@ -89,7 +89,8 @@ int Thief::tryTargetBlock(float rate, BlockManager& board) {
         }
         for (int row = topRow + 1; row < Util::MAXBOARDROW && row < topRow + searchDepth; ++row) {
             const auto& cell = cells[row][col];
-            if (cell == nullptr || cell->getBlockId() == 0) {
+            if (cell == nullptr || cell->getBlockId() == 0 ||
+                (cell->isFromGiantBlock() && !canStealGiantBlocks)) {
                 continue;
             }
             const int blockId = cell->getBlockId();

@@ -11,14 +11,15 @@ class EffectSlowFallSpeed : public IEffect
 private:
 	int pieceCount;
 	float speedMultiplier;
+	FallSpeedSource source;
 
 public:
-	explicit EffectSlowFallSpeed(int pieceCount = 2, float speedMultiplier = 0.8f)
-		: pieceCount(std::max(1, pieceCount)), speedMultiplier(speedMultiplier) {}
+	explicit EffectSlowFallSpeed(int pieceCount = 2, float speedMultiplier = 0.8f,
+		FallSpeedSource source = FallSpeedSource::SLOW_FALL)
+		: pieceCount(std::max(1, pieceCount)), speedMultiplier(speedMultiplier), source(source) {}
 
 	bool execute(GameContext& ctx) override {
-		ctx.cooledPiecesRemaining = pieceCount;
-		ctx.cooledSpeedMultiplier = speedMultiplier;
+		ctx.setTemporaryFallSpeed(source, pieceCount, speedMultiplier);
 		return true;
 	}
 

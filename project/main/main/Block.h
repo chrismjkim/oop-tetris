@@ -17,6 +17,7 @@ private:
 	BlockType type = BlockType::I;
 	int blockid = 0;
 	bool giant = false;
+	bool slammed = false;
 	int row = spawnRow, col = spawnCol;
 	array<array<CellPtr, 4>, 4> cells = {};
 	array<array<CellPtr, 4>, 4> spawnCells = {};
@@ -117,6 +118,8 @@ public:
 	Block(BlockType type, int blockid, bool isGiant = false);
 	BlockType getType() const;
 	bool isGiant() const;
+	bool hasSlammed() const { return slammed; }
+	void markSlammed() { slammed = true; }
 	void resetForSpawn();
 	void setPos(const int row, const int col);
 	int getRow() const;
