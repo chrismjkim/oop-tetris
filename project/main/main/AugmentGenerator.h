@@ -1,9 +1,7 @@
-#pragma once
+﻿#pragma once
 
-#include <cstdint>
 #include <functional>
 #include <memory>
-#include <random>
 #include <string>
 #include <vector>
 
@@ -13,11 +11,11 @@
 #include "TrgOnBlockAction.h"
 
 using std::function;
-using std::mt19937;
 using std::string;
 using std::unique_ptr;
 using std::vector;
 
+// 증강을 어떤 조건에서 뽑을지를 저장하는 구조체
 struct AugmentOfferContext
 {
 	StageGimmickSet activeGimmicks;
@@ -39,8 +37,7 @@ struct TriggerFactory
 	string id;
 	StageGimmick gimmick = StageGimmick::NONE;
 	TriggerCategory category = TriggerCategory::ACTIVE_GENERAL;
-	int weight = 10;
-	function<unique_ptr<ITrigger>(mt19937&)> create;
+	function<unique_ptr<ITrigger>()> create;
 	function<string(const ITrigger&)> formatShortName;
 };
 
@@ -52,9 +49,8 @@ struct EffectFactory
 	bool uniquePerRun = false;
 	bool allowStacking = false;
 	bool requireFillerAugment = false;
-	int weight = 10;
 	function<bool(const TriggerFactory&, const ITrigger&)> isCompatible;
-	function<unique_ptr<IEffect>(mt19937&, const ITrigger&)> create;
+	function<unique_ptr<IEffect>(const ITrigger&)> create;
 	function<string(const IEffect&)> formatShortName;
 };
 
@@ -62,16 +58,14 @@ struct EffectFactory
 class AugmentGenerator
 {
 private:
-	mt19937 rng;
 	vector<TriggerFactory> triggerPool;
 	vector<EffectFactory> effectPool;
 
 	static bool hasOwnedId(const vector<Augment>& list, const string& id);
-	static bool hasOwnedComboKey(const vector<Augment>& list, const string& comboKey);
 	static bool hasOwnedFiller(const vector<Augment>& list);
 	static string blockTypeName(BlockType type);
 
-	Augment generateOneInternal(
+	Augment generateAugment(
 		const AugmentOfferContext& offerCtx,
 		const vector<Augment>& ownedAugments,
 		const vector<Augment>& batchAugments,
@@ -79,9 +73,6 @@ private:
 
 public:
 	AugmentGenerator();
-	explicit AugmentGenerator(uint32_t seed);
-
-	void setSeed(uint32_t seed);
 	void clearPools();
 	void registerTriggerFactory(TriggerFactory factory);
 	void registerEffectFactory(EffectFactory factory);
@@ -99,8 +90,8 @@ public:
 		bool uniquePerRun = false);
 
 	// 절차적 파라미터 추첨 헬퍼
-	static BlockType pickRandomShape(mt19937& rng);
-	static BlockTriggerCondition pickRandomBlockCondition(mt19937& rng);
+	static BlockType pickRandomShape();
+	static BlockTriggerCondition pickRandomBlockCondition();
 
 	// Trigger 풀 × Effect 풀에서 랜덤 조합 증강 1개 생성 (실패 시 isValid() == false)
 	Augment generateRandom(
@@ -113,9 +104,8 @@ public:
 		const AugmentOfferContext& offerCtx,
 		const vector<Augment>& ownedAugments);
 
-	// 중복 없는 랜덤 조합 후보 N개 생성
-	vector<Augment> generateCandidates(
-		int count,
+	// 중복 없는 랜덤 조합 후보 최대 3개 생성
+	vector<Augment> generateOffers(
 		const AugmentOfferContext& offerCtx,
 		const vector<Augment>& ownedAugments);
 

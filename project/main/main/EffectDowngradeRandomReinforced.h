@@ -1,7 +1,8 @@
 #pragma once
 #include <algorithm>
-#include <random>
+#include <cstdlib>
 #include <string>
+#include <utility>
 #include <vector>
 #include "IEffect.h"
 #include "GameContext.h"
@@ -13,13 +14,14 @@ class EffectDowngradeRandomReinforced : public IEffect
 {
 private:
 	int maxCount;
-	std::mt19937 rng;
 
 public:
 	explicit EffectDowngradeRandomReinforced(int maxCount = 3)
-		: maxCount((std::max)(1, maxCount)), rng(std::random_device{}()) {}
+		: maxCount((std::max)(1, maxCount)) {}
 
 	bool execute(GameContext& ctx) override {
+		using std::rand;
+
 		const auto& cells = ctx.bm.getCellList();
 		std::vector<CellPtr> reinforced;
 
@@ -36,19 +38,17 @@ public:
 			return false;
 		}
 
-		std::shuffle(reinforced.begin(), reinforced.end(), rng);
-		const int limit = (std::min)(maxCount, static_cast<int>(reinforced.size()));
+		const int reinforcedCount = static_cast<int>(reinforced.size());
+		const int limit = (std::min)(maxCount, reinforcedCount);
 		for (int i = 0; i < limit; ++i) {
+			const int selected = i + rand() % (reinforcedCount - i);
+			std::swap(reinforced[i], reinforced[selected]);
 			reinforced[i]->setType(CellState::NORMAL);
 		}
 		return true;
 	}
 
 	int getMaxCount() const { return maxCount; }
-
-	string getEffectDesc() const override {
-		return "무작위로 고른 강화 칸 " + std::to_string(maxCount) + "개를 일반 칸으로 바꾼다.";
-	}
 
 	string getEffectKey() const override {
 		return "downgrade_random_reinforced:" + std::to_string(maxCount);

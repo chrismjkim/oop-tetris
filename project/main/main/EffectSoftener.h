@@ -48,10 +48,6 @@ public:
 		return downgradedAny;
 	}
 
-	string getEffectDesc() const override {
-		return "줄 제거 전에 인접한 블록의 강화 칸을 일반 칸으로 바꾼다.";
-	}
-
 	string getEffectKey() const override {
 		return "softener_all_adjacent";
 	}

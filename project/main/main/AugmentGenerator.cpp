@@ -1,7 +1,8 @@
-#include "AugmentGenerator.h"
+﻿#include "AugmentGenerator.h"
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 
 #include "TrgOnAcquire.h"
 #include "TrgOnBlockAction.h"
@@ -23,10 +24,10 @@
 
 using std::any_of;
 using std::array;
+using std::find;
 using std::make_unique;
 using std::move;
-using std::random_device;
-using std::uniform_int_distribution;
+using std::rand;
 
 static constexpr array<BlockType, 7> ALL_SHAPES = {
 	BlockType::I, BlockType::O, BlockType::T, BlockType::J,
@@ -39,18 +40,8 @@ static constexpr array<BlockTriggerCondition, 3> ALL_BLOCK_CONDITIONS = {
 	BlockTriggerCondition::HOLD
 };
 
-AugmentGenerator::AugmentGenerator()
-	: rng(random_device{}()) {
+AugmentGenerator::AugmentGenerator() {
 	registerDefaultPools();
-}
-
-AugmentGenerator::AugmentGenerator(uint32_t seed)
-	: rng(seed) {
-	registerDefaultPools();
-}
-
-void AugmentGenerator::setSeed(uint32_t seed) {
-	rng.seed(seed);
 }
 
 void AugmentGenerator::clearPools() {
@@ -89,14 +80,12 @@ string AugmentGenerator::blockTypeName(BlockType type) {
 	}
 }
 
-BlockType AugmentGenerator::pickRandomShape(mt19937& rng) {
-	uniform_int_distribution<size_t> dist(0, ALL_SHAPES.size() - 1);
-	return ALL_SHAPES[dist(rng)];
+BlockType AugmentGenerator::pickRandomShape() {
+	return ALL_SHAPES[rand() % ALL_SHAPES.size()];
 }
 
-BlockTriggerCondition AugmentGenerator::pickRandomBlockCondition(mt19937& rng) {
-	uniform_int_distribution<size_t> dist(0, ALL_BLOCK_CONDITIONS.size() - 1);
-	return ALL_BLOCK_CONDITIONS[dist(rng)];
+BlockTriggerCondition AugmentGenerator::pickRandomBlockCondition() {
+	return ALL_BLOCK_CONDITIONS[rand() % ALL_BLOCK_CONDITIONS.size()];
 }
 
 void AugmentGenerator::registerDefaultPools() {
@@ -111,109 +100,71 @@ bool AugmentGenerator::hasOwnedId(const vector<Augment>& list, const string& id)
 	});
 }
 
-bool AugmentGenerator::hasOwnedComboKey(const vector<Augment>& list, const string& comboKey) {
-	return any_of(list.begin(), list.end(), [&](const Augment& aug) {
-		return aug.getComboKey() == comboKey;
-	});
-}
-
 bool AugmentGenerator::hasOwnedFiller(const vector<Augment>& list) {
 	return any_of(list.begin(), list.end(), [](const Augment& aug) {
 		return aug.isFillerAugment();
 	});
 }
 
-Augment AugmentGenerator::generateOneInternal(
+// 증강 후보 1개 생성
+Augment AugmentGenerator::generateAugment(
 	const AugmentOfferContext& offerCtx,
 	const vector<Augment>& ownedAugments,
 	const vector<Augment>& batchAugments,
 	StageGimmick requireGimmick) {
 	const bool fillerUnlocked = offerCtx.hasFillerAugment || hasOwnedFiller(ownedAugments);
 
-	vector<const TriggerFactory*> eligibleTriggers;
-	for (const auto& tf : triggerPool) {
-		if (tf.weight <= 0 || !tf.create) continue;
-		if (!offerCtx.activeGimmicks.has(tf.gimmick)) continue;
-		if (requireGimmick != StageGimmick::NONE) {
-			const bool triggerMatchesGimmick = (tf.gimmick == requireGimmick);
-			bool hasMatchingEffect = false;
-			if (!triggerMatchesGimmick) {
-				for (const auto& ef : effectPool) {
-					if (ef.requiredGimmick == requireGimmick && ef.weight > 0) {
-						hasMatchingEffect = true;
-						break;
-					}
-				}
-			}
-			if (!triggerMatchesGimmick && !hasMatchingEffect) {
-				continue;
-			}
+	// 이펙트를 하나 뽑고
+	vector<const EffectFactory*> ableEffects;
+	for (const auto& ef : effectPool) {
+		if (!ef.create) continue;
+		if (!offerCtx.activeGimmicks.has(ef.requiredGimmick)) continue;
+		if (ef.requireFillerAugment && !fillerUnlocked) continue;
+		if (ef.uniquePerRun && (hasOwnedId(ownedAugments, ef.id) || hasOwnedId(batchAugments, ef.id))) {
+			continue;
 		}
-		eligibleTriggers.push_back(&tf);
+		ableEffects.push_back(&ef);
 	}
 
-	if (eligibleTriggers.empty()) {
+	if (ableEffects.empty()) {
 		return Augment{};
 	}
 
+	struct TriggerCandidate {
+		const TriggerFactory* factory;
+		unique_ptr<ITrigger> trigger;
+	};
+
 	constexpr int MAX_ATTEMPTS = 64;
 	for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt) {
-		int totalTrgWeight = 0;
-		for (const auto* tf : eligibleTriggers) totalTrgWeight += tf->weight;
-		if (totalTrgWeight <= 0) return Augment{};
+		// 
+		const EffectFactory* chosenEff = ableEffects[rand() % ableEffects.size()];
 
-		uniform_int_distribution<int> trgDist(0, totalTrgWeight - 1);
-		int roll = trgDist(rng);
-		const TriggerFactory* chosenTrg = eligibleTriggers[0];
-		for (const auto* tf : eligibleTriggers) {
-			if (roll < tf->weight) {
-				chosenTrg = tf;
-				break;
-			}
-			roll -= tf->weight;
-		}
-
-		auto trigger = chosenTrg->create(rng);
-		if (!trigger) continue;
-
-		vector<const EffectFactory*> eligibleEffects;
-		for (const auto& ef : effectPool) {
-			if (ef.weight <= 0 || !ef.create) continue;
-			if (!offerCtx.activeGimmicks.has(ef.requiredGimmick)) continue;
-			if (ef.requireFillerAugment && !fillerUnlocked) continue;
-			if (ef.isCompatible && !ef.isCompatible(*chosenTrg, *trigger)) continue;
-
-			if (requireGimmick != StageGimmick::NONE) {
-				const bool matches = (chosenTrg->gimmick == requireGimmick) || (ef.requiredGimmick == requireGimmick);
-				if (!matches) continue;
-			}
-
-			if (ef.uniquePerRun && (hasOwnedId(ownedAugments, ef.id) || hasOwnedId(batchAugments, ef.id))) {
+		vector<TriggerCandidate> ableTriggers;
+		for (const auto& tf : triggerPool) {
+			if (!tf.create) continue;
+			if (!offerCtx.activeGimmicks.has(tf.gimmick)) continue;
+			if (requireGimmick != StageGimmick::NONE &&
+				chosenEff->requiredGimmick != requireGimmick && tf.gimmick != requireGimmick) {
 				continue;
 			}
-			eligibleEffects.push_back(&ef);
+
+			auto trigger = tf.create();
+			if (!trigger) continue;
+			if (chosenEff->isCompatible && !chosenEff->isCompatible(tf, *trigger)) continue;
+
+			ableTriggers.push_back({ &tf, move(trigger) });
 		}
 
-		if (eligibleEffects.empty()) {
+		if (ableTriggers.empty()) {
 			continue;
 		}
 
-		int totalEffWeight = 0;
-		for (const auto* ef : eligibleEffects) totalEffWeight += ef->weight;
-		if (totalEffWeight <= 0) continue;
+		auto& chosenTrigger = ableTriggers[rand() % ableTriggers.size()];
+		const TriggerFactory* chosenTrg = chosenTrigger.factory;
+		auto trigger = move(chosenTrigger.trigger);
 
-		uniform_int_distribution<int> effDist(0, totalEffWeight - 1);
-		int effRoll = effDist(rng);
-		const EffectFactory* chosenEff = eligibleEffects[0];
-		for (const auto* ef : eligibleEffects) {
-			if (effRoll < ef->weight) {
-				chosenEff = ef;
-				break;
-			}
-			effRoll -= ef->weight;
-		}
-
-		auto effect = chosenEff->create(rng, *trigger);
+		auto effect = chosenEff->create(*trigger);
 		if (!effect) continue;
 
 		const StageGimmick gimmick =
@@ -224,12 +175,11 @@ Augment AugmentGenerator::generateOneInternal(
 		const string name = tName + " · " + eName;
 
 		Augment candidate = compose(id, name, move(trigger), move(effect), gimmick, chosenEff->uniquePerRun);
-		const string comboKey = candidate.getComboKey();
 
-		if (hasOwnedComboKey(batchAugments, comboKey)) {
+		if (find(batchAugments.begin(), batchAugments.end(), candidate) != batchAugments.end()) {
 			continue;
 		}
-		if (!chosenEff->allowStacking && hasOwnedComboKey(ownedAugments, comboKey)) {
+		if (!chosenEff->allowStacking && find(ownedAugments.begin(), ownedAugments.end(), candidate) != ownedAugments.end()) {
 			continue;
 		}
 
@@ -243,7 +193,7 @@ Augment AugmentGenerator::generateRandom(
 	const AugmentOfferContext& offerCtx,
 	const vector<Augment>& ownedAugments) {
 	const vector<Augment> emptyBatch;
-	return generateOneInternal(offerCtx, ownedAugments, emptyBatch, offerCtx.guaranteedGimmick);
+	return generateAugment(offerCtx, ownedAugments, emptyBatch, offerCtx.guaranteedGimmick);
 }
 
 Augment AugmentGenerator::generateRandomForGimmick(
@@ -255,29 +205,26 @@ Augment AugmentGenerator::generateRandomForGimmick(
 		effective.activeGimmicks.enable(gimmick);
 	}
 	const vector<Augment> emptyBatch;
-	return generateOneInternal(effective, ownedAugments, emptyBatch, gimmick);
+	return generateAugment(effective, ownedAugments, emptyBatch, gimmick);
 }
 
-vector<Augment> AugmentGenerator::generateCandidates(
-	int count,
+vector<Augment> AugmentGenerator::generateOffers(
 	const AugmentOfferContext& offerCtx,
-	const vector<Augment>& ownedAugments) {
+	const vector<Augment>& ownedAugments)
+	{
 	vector<Augment> result;
-	if (count <= 0) {
-		return result;
-	}
-	result.reserve(static_cast<size_t>(count));
+	result.reserve(3);
 
 	if (offerCtx.guaranteedGimmick != StageGimmick::NONE &&
 		offerCtx.activeGimmicks.has(offerCtx.guaranteedGimmick)) {
-		Augment guaranteed = generateOneInternal(offerCtx, ownedAugments, result, offerCtx.guaranteedGimmick);
-		if (guaranteed.isValid()) {
-			result.push_back(move(guaranteed));
+		Augment aug = generateAugment(offerCtx, ownedAugments, result, offerCtx.guaranteedGimmick);
+		if (aug.isValid()) {
+			result.push_back(move(aug));
 		}
 	}
 
-	while (static_cast<int>(result.size()) < count) {
-		Augment next = generateOneInternal(offerCtx, ownedAugments, result, StageGimmick::NONE);
+	while (result.size() < 3) {
+		Augment next = generateAugment(offerCtx, ownedAugments, result, StageGimmick::NONE);
 		if (!next.isValid()) {
 			break;
 		}

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <random>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include "IEffect.h"
@@ -14,7 +14,6 @@ class EffectEncoreBlock : public IEffect
 {
 private:
 	float chance;
-	std::mt19937 rng;
 
 	static int nextEncoreBlockId() {
 		static int id = -1;
@@ -23,22 +22,23 @@ private:
 
 public:
 	explicit EffectEncoreBlock(float chance = 0.10f)
-		: chance((std::clamp)(chance, 0.0f, 1.0f)), rng(std::random_device{}()) {}
+		: chance((std::clamp)(chance, 0.0f, 1.0f)) {}
 
 	bool execute(GameContext& ctx) override {
+		using std::rand;
+
 		if (ctx.bm.getPendingSpawn().getBlockid() != 0) {
 			return false;
 		}
 
-		std::uniform_real_distribution<float> dist(0.0f, 1.0f);
-		if (dist(rng) >= chance) {
+		if (rand() / (RAND_MAX + 1.0) >= chance) {
 			return false;
 		}
 
 		Block encore(ctx.event.blockType, nextEncoreBlockId(), false);
 
 		const float reinforceRate = ctx.sm.getCurrentStageData().getReinforceRate() * ctx.reinforceRateMultiplier;
-		if (reinforceRate > 0.0f && dist(rng) < reinforceRate) {
+		if (reinforceRate > 0.0f && rand() / (RAND_MAX + 1.0) < reinforceRate) {
 			std::array<Cell*, 16> occupied{};
 			int occupiedCount = 0;
 			for (const auto& row : encore.getCells()) {
@@ -49,8 +49,7 @@ public:
 				}
 			}
 			if (occupiedCount > 0) {
-				std::uniform_int_distribution<int> cellDist(0, occupiedCount - 1);
-				occupied[cellDist(rng)]->setType(CellState::REINFORCED);
+				occupied[rand() % occupiedCount]->setType(CellState::REINFORCED);
 			}
 		}
 
@@ -59,11 +58,6 @@ public:
 	}
 
 	float getChance() const { return chance; }
-
-	string getEffectDesc() const override {
-		const int percent = static_cast<int>(std::lround(chance * 100.0f));
-		return std::to_string(percent) + "% 확률로 같은 형태의 블록이 바로 다음에 한 번 더 등장한다.";
-	}
 
 	string getEffectKey() const override {
 		const int percent = static_cast<int>(std::lround(chance * 100.0f));

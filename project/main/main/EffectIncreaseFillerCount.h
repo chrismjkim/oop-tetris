@@ -21,10 +21,6 @@ public:
 
 	int getDelta() const { return delta; }
 
-	string getEffectDesc() const override {
-		return "충전재 발동 시 채우는 공극 칸 수를 " + std::to_string(delta) + "칸 늘린다.";
-	}
-
 	string getEffectKey() const override {
 		return "increase_filler_count:" + std::to_string(delta);
 	}

@@ -14,15 +14,13 @@ public:
 	explicit TrgOnMultiLineClear(int minLines = 2)
 		: minLines((std::max)(1, minLines)) {}
 
+	Events getEventType() const override { return Events::ON_CLEAR_LINE; }
+
 	bool isTriggered(Events e, const GameContext& ctx) override {
-		return e == Events::ON_CLEAR_LINE && ctx.event.clearedLines >= minLines;
+		return e == getEventType() && ctx.event.clearedLines >= minLines;
 	}
 
 	int getMinLines() const { return minLines; }
-
-	string getTriggerDesc() const override {
-		return "한 번에 " + std::to_string(minLines) + "줄 이상 제거 시";
-	}
 
 	string getTriggerKey() const override {
 		return "multi_line_clear:" + std::to_string(minLines);

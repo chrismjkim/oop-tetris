@@ -1,7 +1,9 @@
 ﻿#include <Windows.h>
+#include <cstdlib>
 #include "GameManager.h"
 #include "Sound.h"
 
+using std::rand;
 
 GameEventData blockEventData(const Block& block, int turnId) {
 	GameEventData data;
@@ -82,7 +84,7 @@ void GameManager::handleFrameInput(Inputs input) {
 		em.Publish(Events::HOLD_REQUESTED);
 		break;
 	case Inputs::SKIP:
-		em.Publish(Events::ON_STAGE_CLEAR);
+		advanceStage(data);
 		break;
 	default:
 		break;
@@ -112,7 +114,7 @@ void GameManager::handleStepDownRequested() {
 		em.Publish(Events::ON_MOVE_BLOCK, blockEventData(bm.getCurrentBlock(), turnId));
 	}
 	else {
-		em.Publish(Events::ON_PLACE, blockEventData(bm.getCurrentBlock(), turnId + 1));
+		publishBlockPlacement(blockEventData(bm.getCurrentBlock(), turnId + 1));
 	}
 }
 
@@ -133,7 +135,10 @@ void GameManager::handleHardDropRequested() {
 void GameManager::handleHoldRequested() {
 	auto data = blockEventData(bm.getCurrentBlock(), turnId);
 	data.firstHold = bm.getHeldBlock().getBlockid() == 0;
-	if (bm.holdBlock()) em.Publish(Events::ON_HOLD, data);
+	if (bm.holdBlock()) {
+		em.Publish(Events::ON_HOLD, data);
+		em.Publish(Events::FINISH_HOLD, data);
+	}
 }
 
 void GameManager::handleBlockMoved() {
@@ -146,7 +151,12 @@ void GameManager::handleBlockRotated() {
 }
 
 void GameManager::handleHardDrop(const GameEventData& data) {
+	publishBlockPlacement(data);
+}
+
+void GameManager::publishBlockPlacement(const GameEventData& data) {
 	em.Publish(Events::ON_PLACE, data);
+	em.Publish(Events::CHECK_FULL_LINES, data);
 }
 
 void GameManager::handleHoldSucceeded(const GameEventData& data) {
@@ -154,8 +164,6 @@ void GameManager::handleHoldSucceeded(const GameEventData& data) {
 	Sound::instance().play(SoundCue::Hold);
 	bm.removeBlock(bm.getCurrentBlock());
 	ctx.dirtyVoidColumns.fill(true);
-	queueAugmentEffects(Events::ON_HOLD, data);
-	em.Publish(Events::FINISH_HOLD, data);
 }
 
 void GameManager::handleFinishHold(const GameEventData& data) {
@@ -179,9 +187,6 @@ void GameManager::handleBlockPlaced(const GameEventData& data) {
 	ctx.dirtyVoidColumns.fill(true);
 	const SoundCue contact = data.hardDrop ? SoundCue::Drop : SoundCue::Lock;
 	Sound::instance().play(data.isGiant ? SoundCue::Heavy : contact);
-
-	queueAugmentEffects(Events::ON_PLACE, data);
-	em.Publish(Events::CHECK_FULL_LINES, data);
 }
 
 void GameManager::handleLineCheck(GameEventData data) {
@@ -209,8 +214,8 @@ void GameManager::handleStageProgressCheck(const GameEventData& data) {
 	if (gameCleared) return;
 	if (!sm.checkStageCleared(lines)) return;
 
-	em.Publish(Events::ON_STAGE_CLEAR, data);
-	em.Publish(Events::CHECK_STAGE_PROGRESS, data);
+	advanceStage(data);
+	if (!gameCleared) em.Publish(Events::CHECK_STAGE_PROGRESS, data);
 }
 
 void GameManager::handleResolveThief() {
@@ -272,15 +277,7 @@ void GameManager::handleGameDefeat() {
 	em.ClearPendingEvents();
 }
 
-void GameManager::handleBlockDestroyed(const GameEventData& data) {
-	queueAugmentEffects(Events::ON_BLOCK_DESTROYED, data);
-}
-
-void GameManager::handleLinesCleared(const GameEventData& data) {
-	queueAugmentEffects(Events::ON_CLEAR_LINE, data);
-}
-
-void GameManager::handleStageCleared(const GameEventData& data) {
+void GameManager::advanceStage(const GameEventData& data) {
 	if (gameCleared) return;
 
 	const bool finalStage = sm.checkGameCleared();
@@ -296,13 +293,14 @@ void GameManager::handleStageCleared(const GameEventData& data) {
 		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 		showHUD();
 	}
-	queueAugmentEffects(Events::ON_STAGE_CLEAR, data);
+	em.Publish(Events::ON_STAGE_CLEAR, data);
 	if (finalStage) em.Publish(Events::GAME_CLEAR, data);
 }
 
 void GameManager::handleApplyAugment(const GameEventData& data) {
 	ctx.event = data;
-	am.applyEffect(data.augmentIndex, ctx);
+	const bool applied = am.applyEffect(data.augmentIndex, ctx);
+	if (data.augmentSource == Events::ON_ACQUIRE) acquisitionEffectApplied = applied;
 }
 
 void GameManager::handleAugmentSelection(Inputs input) {
@@ -333,11 +331,6 @@ void GameManager::handleAugmentSelection(Inputs input) {
 	dm.showAugmentPanel(offers, selectedAugmentIndex);
 }
 
-void GameManager::handleAugmentAcquired(const GameEventData& data) {
-	ctx.event = data;
-	acquisitionEffectApplied = am.applyAcquisition(data.augmentIndex, ctx);
-}
-
 void GameManager::handleFinishSelection() {
 	showHUD();
 	dm.showHold(bm.getHeldBlock());
@@ -359,8 +352,4 @@ void GameManager::handleFillerLineCheckRequested() {
 	data.turnId = turnId;
 	data.isFromFiller = true;
 	em.Publish(Events::CHECK_FULL_LINES, data);
-}
-
-void GameManager::handleDispatchChainedEvent(Events type) {
-	em.Publish(type, GameEventData(ctx.event));
 }

@@ -76,10 +76,6 @@ public:
 
 	int getMaxCount() const { return maxCount; }
 
-	string getEffectDesc() const override {
-		return "인접한 강화 칸을 최대 " + std::to_string(maxCount) + "개 일반 칸으로 바꾼다 (아래·왼쪽 우선).";
-	}
-
 	string getEffectKey() const override {
 		return "downgrade_adj_reinforced:" + std::to_string(maxCount);
 	}

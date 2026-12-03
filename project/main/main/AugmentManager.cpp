@@ -7,32 +7,6 @@
 
 using std::any_of;
 using std::move;
-using std::remove_if;
-
-struct ScopedChainedDispatcher
-{
-	GameContext& ctx;
-	bool installed = false;
-
-	ScopedChainedDispatcher(AugmentManager& manager, GameContext& ctx)
-		: ctx(ctx) {
-		if (!ctx.onDispatchChainedEvent) {
-			ctx.onDispatchChainedEvent = [&manager, &ctx](Events chainedEvent) {
-				manager.checkEvent(chainedEvent, ctx);
-			};
-			installed = true;
-		}
-	}
-
-	~ScopedChainedDispatcher() {
-		if (installed) {
-			ctx.onDispatchChainedEvent = nullptr;
-		}
-	}
-};
-
-AugmentManager::AugmentManager(uint32_t seed)
-	: generator(seed) {}
 
 Augment AugmentManager::createRandomAug(const AugmentOfferContext& offerCtx) {
 	AugmentOfferContext effective = offerCtx;
@@ -62,88 +36,52 @@ std::optional<size_t> AugmentManager::storeAugment(Augment aug, GameContext& ctx
 	if (currentAug.back().isFillerAugment()) {
 		ctx.hasFillerAugment = true;
 	}
-	return currentAug.size() - 1;
+	const size_t index = currentAug.size() - 1;
+	const Events type = currentAug[index].getTrigger()->getEventType();
+	events.SubscribeForRound(type, [this, index, type, &ctx](const GameEventData& data) {
+		handleTriggerEvent(index, type, data, ctx);
+	});
+	return index;
 }
 
-bool AugmentManager::applyAcquisition(size_t index, GameContext& ctx) {
-	ScopedChainedDispatcher guard(*this, ctx);
-	return index < currentAug.size() && currentAug[index].onEvent(Events::ON_ACQUIRE, ctx);
-}
+void AugmentManager::handleTriggerEvent(size_t index, Events type, const GameEventData& data, GameContext& ctx) {
+	if (type == Events::ON_ACQUIRE && data.augmentIndex != index) return;
 
-bool AugmentManager::addAug(Augment aug, GameContext& ctx) {
-	const auto index = storeAugment(move(aug), ctx);
-	return index && applyAcquisition(*index, ctx);
-}
-
-bool AugmentManager::addRandomAug(const AugmentOfferContext& offerCtx, GameContext& ctx) {
-	Augment created = createRandomAug(offerCtx);
-	if (!created.isValid()) {
-		return false;
+	ctx.event = data;
+	if (currentAug[index].checkTrigger(type, ctx)) {
+		GameEventData effect = data;
+		effect.augmentIndex = index;
+		effect.augmentSource = type;
+		events.Publish(Events::APPLY_AUGMENT, move(effect));
 	}
-	addAug(move(created), ctx);
-	return true;
-}
-
-bool AugmentManager::addRandomAug(StageGimmickSet activeGimmicks, GameContext& ctx) {
-	Augment created = createRandomAug(activeGimmicks);
-	if (!created.isValid()) {
-		return false;
-	}
-	addAug(move(created), ctx);
-	return true;
-}
-
-bool AugmentManager::addRandomGimmickAug(StageGimmick gimmick, GameContext& ctx) {
-	Augment created = createRandomGimmickAug(gimmick);
-	if (!created.isValid()) {
-		return false;
-	}
-	addAug(move(created), ctx);
-	return true;
 }
 
 void AugmentManager::clearAug() {
+	events.ClearRoundSubscriptions();
 	currentAug.clear();
 	pendingOffers.clear();
 	nextOfferLine = augmentOfferInterval;
 }
 
-void AugmentManager::clearGimmickAugs(StageGimmick gimmick) {
-	currentAug.erase(
-		remove_if(currentAug.begin(), currentAug.end(), [&](const Augment& aug) {
-			return aug.getGimmick() == gimmick;
-		}),
-		currentAug.end());
-}
-
-void AugmentManager::clearStageGimmickAugs() {
-	currentAug.erase(
-		remove_if(currentAug.begin(), currentAug.end(), [](const Augment& aug) {
-			return aug.isStageGimmickAugment();
-		}),
-		currentAug.end());
-}
-
-vector<Augment> AugmentManager::generateCandidates(int count, const AugmentOfferContext& offerCtx) {
+vector<Augment> AugmentManager::generateOffers(const AugmentOfferContext& offerCtx) {
 	AugmentOfferContext effective = offerCtx;
 	effective.hasFillerAugment = effective.hasFillerAugment || hasFillerAugment();
-	return generator.generateCandidates(count, effective, currentAug);
+	return generator.generateOffers(effective, currentAug);
 }
 
-const vector<Augment>& AugmentManager::rollOffers(int count, const AugmentOfferContext& offerCtx) {
-	pendingOffers = generateCandidates(count, offerCtx);
+const vector<Augment>& AugmentManager::rollOffers(const AugmentOfferContext& offerCtx) {
+	pendingOffers = generateOffers(offerCtx);
 	return pendingOffers;
 }
 
 const vector<Augment>& AugmentManager::rollOffersForStage(
 	StageGimmickSet activeGimmicks,
-	StageGimmick guaranteedGimmick,
-	int count) {
+	StageGimmick guaranteedGimmick) {
 	AugmentOfferContext offerCtx;
 	offerCtx.activeGimmicks = activeGimmicks;
 	offerCtx.hasFillerAugment = hasFillerAugment();
 	offerCtx.guaranteedGimmick = guaranteedGimmick;
-	return rollOffers(count, offerCtx);
+	return rollOffers(offerCtx);
 }
 
 std::optional<size_t> AugmentManager::storeOffer(size_t index, GameContext& ctx) {
@@ -156,66 +94,8 @@ std::optional<size_t> AugmentManager::storeOffer(size_t index, GameContext& ctx)
 	return added;
 }
 
-bool AugmentManager::selectOffer(size_t index, GameContext& ctx) {
-	const auto added = storeOffer(index, ctx);
-	if (!added) {
-		return false;
-	}
-	applyAcquisition(*added, ctx);
-	return true;
-}
-
-vector<size_t> AugmentManager::matchFiltered(
-	Events e, GameContext& ctx, const function<bool(const Augment&)>& filter) {
-	vector<size_t> matches;
-	for (size_t i = 0; i < currentAug.size(); ++i) {
-		if (filter(currentAug[i]) && currentAug[i].checkTrigger(e, ctx)) {
-			matches.push_back(i);
-		}
-	}
-	return matches;
-}
-
-vector<size_t> AugmentManager::matchEvent(Events e, GameContext& ctx) {
-	return matchFiltered(e, ctx, [](const Augment&) { return true; });
-}
-
 bool AugmentManager::applyEffect(size_t index, GameContext& ctx) {
 	return index < currentAug.size() && currentAug[index].executeEffect(ctx);
-}
-
-int AugmentManager::dispatchFiltered(
-	Events e, GameContext& ctx, const function<bool(const Augment&)>& filter) {
-	ScopedChainedDispatcher guard(*this, ctx);
-	int executedCount = 0;
-	for (size_t index : matchFiltered(e, ctx, filter)) {
-		if (applyEffect(index, ctx)) {
-			++executedCount;
-		}
-	}
-	return executedCount;
-}
-
-int AugmentManager::checkEvent(Events e, GameContext& ctx) {
-	return dispatchFiltered(e, ctx, [](const Augment&) { return true; });
-}
-
-int AugmentManager::checkGlobalEvents(Events e, GameContext& ctx) {
-	return dispatchFiltered(e, ctx, [](const Augment& aug) {
-		return !aug.isStageGimmickAugment();
-	});
-}
-
-int AugmentManager::checkGimmickEvent(StageGimmick gimmick, Events e, GameContext& ctx) {
-	return dispatchFiltered(e, ctx, [gimmick](const Augment& aug) {
-		return aug.getGimmick() == gimmick;
-	});
-}
-
-int AugmentManager::checkStageGimmickEvents(Events e, GameContext& ctx) {
-	return dispatchFiltered(e, ctx, [](const Augment& aug) {
-		return aug.isStageGimmickAugment();
-	});
 }
 
 bool AugmentManager::hasFillerAugment() const {

@@ -53,10 +53,6 @@ public:
 		return false;
 	}
 
-	string getEffectDesc() const override {
-		return "거대 블록을 같은 모양의 4칸 일반 블록으로 압축해 다시 생성한다 (강화 칸 유지).";
-	}
-
 	string getEffectKey() const override {
 		return "compress_giant_block";
 	}

@@ -29,11 +29,6 @@ public:
 
 	float getSpeedMultiplier() const { return speedMultiplier; }
 
-	string getEffectDesc() const override {
-		const int reductionPercent = static_cast<int>(std::lround((1.0f - speedMultiplier) * 100.0f));
-		return "블록의 자동 낙하 속도가 " + std::to_string(reductionPercent) + "% 감소한다.";
-	}
-
 	string getEffectKey() const override {
 		const int percent = static_cast<int>(std::lround(speedMultiplier * 100.0f));
 		return "coolant:" + std::to_string(percent);

@@ -41,11 +41,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return isActiveCategory(tf.category);
 		},
-		[](mt19937&, const ITrigger& trg) -> unique_ptr<IEffect> {
+		[](const ITrigger& trg) -> unique_ptr<IEffect> {
 			VoidFillScope scope = VoidFillScope::ALL_BOARD;
 			if (const auto* gimmickTrg = dynamic_cast<const TrgOnStageGimmick*>(&trg)) {
 				if (gimmickTrg->getType() == GimmickTriggerType::LINES_IMPORTED) {
@@ -69,11 +68,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		true,
 		true,
-		12,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectIncreaseFillerCount>(1);
 		},
 		[](const IEffect&) -> string {
@@ -88,11 +86,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		12,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return isActiveCategory(tf.category);
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectSlowFallSpeed>(2, 0.8f);
 		},
 		[](const IEffect&) -> string {
@@ -107,11 +104,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		12,
 		[](const TriggerFactory& tf, const ITrigger& trg) {
 			return isPlaceTrigger(tf, trg);
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectDowngradeAdjacentReinforced>(2);
 		},
 		[](const IEffect&) -> string {
@@ -126,11 +122,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		true,
 		false,
 		false,
-		12,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::GIANT_SPAWN_FAIL;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectCompressGiantBlock>();
 		},
 		[](const IEffect&) -> string {
@@ -145,11 +140,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		true,
 		false,
 		false,
-		10,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectModifyRate>(RateTarget::THIEF_SPAWN, 0.6f);
 		},
 		[](const IEffect&) -> string {
@@ -164,11 +158,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		true,
 		false,
 		false,
-		10,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectModifyRate>(RateTarget::REINFORCE, 0.7f);
 		},
 		[](const IEffect&) -> string {
@@ -185,11 +178,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.id == "trg_multi_line_clear";
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectFillVoid>(VoidFillScope::ALL_BOARD, 1);
 		},
 		[](const IEffect&) -> string {
@@ -204,11 +196,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		true,
 		false,
 		false,
-		12,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectCoolant>();
 		},
 		[](const IEffect&) -> string {
@@ -223,11 +214,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		true,
 		false,
-		12,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.category == TriggerCategory::PASSIVE_ACQUIRE;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectModifyRate>(RateTarget::THIEF_SPAWN, 0.5f);
 		},
 		[](const IEffect&) -> string {
@@ -242,11 +232,10 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		true,
 		false,
 		false,
-		14,
 		[](const TriggerFactory& tf, const ITrigger&) {
 			return tf.id == "trg_board_high";
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectSlowFallSpeed>(1, 0.5f);
 		},
 		[](const IEffect&) -> string {
@@ -261,14 +250,13 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory&, const ITrigger& trg) {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
 				return bt->getCondition() == BlockTriggerCondition::HOLD;
 			}
 			return false;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectFillVoid>(VoidFillScope::ALL_BOARD, 1);
 		},
 		[](const IEffect&) -> string {
@@ -283,14 +271,13 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory&, const ITrigger& trg) {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
 				return bt->getCondition() == BlockTriggerCondition::COMPLETE_DESTROY;
 			}
 			return false;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectSlowNextPieceOnce>(0.5f);
 		},
 		[](const IEffect&) -> string {
@@ -305,14 +292,13 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory&, const ITrigger& trg) {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
 				return bt->getCondition() == BlockTriggerCondition::PLACE;
 			}
 			return false;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectSoftener>();
 		},
 		[](const IEffect&) -> string {
@@ -327,14 +313,13 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory&, const ITrigger& trg) {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
 				return bt->getCondition() == BlockTriggerCondition::PLACE;
 			}
 			return false;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectEncoreBlock>(0.10f);
 		},
 		[](const IEffect&) -> string {
@@ -349,14 +334,13 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		false,
 		false,
 		false,
-		14,
 		[](const TriggerFactory&, const ITrigger& trg) {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
 				return bt->getCondition() == BlockTriggerCondition::COMPLETE_DESTROY;
 			}
 			return false;
 		},
-		[](mt19937&, const ITrigger&) -> unique_ptr<IEffect> {
+		[](const ITrigger&) -> unique_ptr<IEffect> {
 			return make_unique<EffectDowngradeRandomReinforced>(3);
 		},
 		[](const IEffect&) -> string {

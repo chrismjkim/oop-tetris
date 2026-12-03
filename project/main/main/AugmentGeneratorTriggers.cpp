@@ -16,9 +16,8 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_acquire",
 		StageGimmick::NONE,
 		TriggerCategory::PASSIVE_ACQUIRE,
-		12,
-		[](mt19937&) -> unique_ptr<ITrigger> {
-			return make_unique<TrgOnAcquire>("획득 시");
+		[]() -> unique_ptr<ITrigger> {
+			return make_unique<TrgOnAcquire>();
 		},
 		[](const ITrigger&) -> string {
 			return "획득";
@@ -30,11 +29,10 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_block_action",
 		StageGimmick::NONE,
 		TriggerCategory::ACTIVE_GENERAL,
-		30,
-		[](mt19937& r) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnBlockAction>(
-				pickRandomShape(r),
-				pickRandomBlockCondition(r));
+				pickRandomShape(),
+				pickRandomBlockCondition());
 		},
 		[](const ITrigger& trg) -> string {
 			if (const auto* bt = dynamic_cast<const TrgOnBlockAction*>(&trg)) {
@@ -55,8 +53,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_thief_cancelled",
 		StageGimmick::THIEF,
 		TriggerCategory::ACTIVE_GENERAL,
-		10,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::THIEF_CANCELLED);
 		},
 		[](const ITrigger&) -> string {
@@ -68,8 +65,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_reinforced_downgraded",
 		StageGimmick::REINFORCED,
 		TriggerCategory::ACTIVE_GENERAL,
-		10,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::REINFORCED_DOWNGRADED);
 		},
 		[](const ITrigger&) -> string {
@@ -81,8 +77,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_giant_placed",
 		StageGimmick::GIANT_BLOCK,
 		TriggerCategory::ACTIVE_PLACE,
-		10,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::GIANT_PLACED);
 		},
 		[](const ITrigger&) -> string {
@@ -94,8 +89,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_giant_spawn_failed",
 		StageGimmick::GIANT_BLOCK,
 		TriggerCategory::GIANT_SPAWN_FAIL,
-		8,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::GIANT_SPAWN_FAILED);
 		},
 		[](const ITrigger&) -> string {
@@ -107,8 +101,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_lines_imported",
 		StageGimmick::LINE_IMPORT,
 		TriggerCategory::ACTIVE_GENERAL,
-		10,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::LINES_IMPORTED);
 		},
 		[](const ITrigger&) -> string {
@@ -121,8 +114,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_multi_line_clear",
 		StageGimmick::NONE,
 		TriggerCategory::ACTIVE_GENERAL,
-		10,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnMultiLineClear>(2);
 		},
 		[](const ITrigger&) -> string {
@@ -134,8 +126,7 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 		"trg_board_high",
 		StageGimmick::NONE,
 		TriggerCategory::ACTIVE_GENERAL,
-		8,
-		[](mt19937&) -> unique_ptr<ITrigger> {
+		[]() -> unique_ptr<ITrigger> {
 			return make_unique<TrgOnBoardFull>(70);
 		},
 		[](const ITrigger&) -> string {

@@ -45,10 +45,22 @@ public:
 	GimmickTriggerType getType() const { return type; }
 	StageGimmick getGimmick() const { return gimmickOf(type); }
 
+	Events getEventType() const override {
+		switch (type) {
+		case GimmickTriggerType::THIEF_CANCELLED: return Events::ON_THIEF_CANCELLED;
+		case GimmickTriggerType::REINFORCED_DOWNGRADED: return Events::ON_CLEAR_LINE;
+		case GimmickTriggerType::GIANT_PLACED: return Events::ON_PLACE;
+		case GimmickTriggerType::GIANT_SPAWN_FAILED: return Events::ON_SPAWN_FAILED;
+		case GimmickTriggerType::LINES_IMPORTED: return Events::ON_LINES_IMPORTED;
+		default: return Events::NONE;
+		}
+	}
+
 	bool isTriggered(Events e, const GameContext& ctx) override {
+		if (e != getEventType()) return false;
 		switch (type) {
 		case GimmickTriggerType::THIEF_CANCELLED:
-			if (e != Events::ON_THIEF_CANCELLED || !ctx.event.cancelledByLineClear) {
+			if (!ctx.event.cancelledByLineClear) {
 				return false;
 			}
 			if (ctx.event.thiefWarningId == lastGuardId) {
@@ -58,7 +70,7 @@ public:
 			return true;
 
 		case GimmickTriggerType::REINFORCED_DOWNGRADED:
-			if (e != Events::ON_CLEAR_LINE || ctx.event.downgradedReinforcedCount <= 0) {
+			if (ctx.event.downgradedReinforcedCount <= 0) {
 				return false;
 			}
 			if (ctx.event.turnId == lastGuardId) {
@@ -68,10 +80,10 @@ public:
 			return true;
 
 		case GimmickTriggerType::GIANT_PLACED:
-			return e == Events::ON_PLACE && ctx.event.isGiant;
+			return ctx.event.isGiant;
 
 		case GimmickTriggerType::GIANT_SPAWN_FAILED:
-			if (e != Events::ON_SPAWN_FAILED || !ctx.event.isGiant) {
+			if (!ctx.event.isGiant) {
 				return false;
 			}
 			if (usedOnce || ctx.emergencyCompressionUsed) {
@@ -81,7 +93,7 @@ public:
 			return true;
 
 		case GimmickTriggerType::LINES_IMPORTED:
-			if (e != Events::ON_LINES_IMPORTED || ctx.event.importedRowCount <= 0 || !ctx.event.canContinuePlay) {
+			if (ctx.event.importedRowCount <= 0 || !ctx.event.canContinuePlay) {
 				return false;
 			}
 			if (ctx.event.turnId == lastGuardId) {
@@ -92,23 +104,6 @@ public:
 
 		default:
 			return false;
-		}
-	}
-
-	string getTriggerDesc() const override {
-		switch (type) {
-		case GimmickTriggerType::THIEF_CANCELLED:
-			return "줄 제거로 절도가 취소될 때 (예고당 1회)";
-		case GimmickTriggerType::REINFORCED_DOWNGRADED:
-			return "줄 제거로 강화 칸이 일반 칸으로 바뀔 때 (턴당 1회)";
-		case GimmickTriggerType::GIANT_PLACED:
-			return "거대 블록을 보드에 고정할 때";
-		case GimmickTriggerType::GIANT_SPAWN_FAILED:
-			return "거대 블록 생성에 실패할 때 (판당 1회)";
-		case GimmickTriggerType::LINES_IMPORTED:
-			return "상대 줄이 반입되었을 때 (턴당 1회)";
-		default:
-			return "";
 		}
 	}
 

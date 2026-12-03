@@ -90,6 +90,7 @@ struct GameEventData : AugmentEventData
 
 	Inputs input = Inputs::NONE;
 	std::size_t augmentIndex = 0;
+	Events augmentSource = Events::NONE;
 	bool firstHold = false;
 	bool hardDrop = false;
 };

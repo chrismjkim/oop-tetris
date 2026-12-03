@@ -1,8 +1,9 @@
 ﻿#include "SevenBag.h"
-#include <stdlib.h>
+#include <cstdlib>
 #include <utility>
 
 using std::exchange;
+using std::rand;
 using std::swap;
 
 void SevenBag::setReinforceRate(float rate) {

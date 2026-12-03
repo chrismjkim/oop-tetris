@@ -7,6 +7,13 @@
 #include <utility>
 #include <vector>
 
+using std::rand;
+using std::vector;
+using std::array;
+using std::pair;
+using std::unordered_set;
+using std::unordered_map;
+
 int Thief::stealTargetBlock(BlockManager& board) {
     if (targetBlockId == 0) {
         return 0;
@@ -15,7 +22,7 @@ int Thief::stealTargetBlock(BlockManager& board) {
     const int blockId = targetBlockId;
     const int expectedCellCount = targetCellCount;
     const auto& cells = board.getCellList();
-    std::vector<std::pair<int, int>> targetCells;
+    vector<pair<int, int>> targetCells;
 
     for (int row = 0; row < Util::MAXBOARDROW; ++row) {
         for (int col = 0; col < Util::MAXBOARDCOL; ++col) {
@@ -30,7 +37,7 @@ int Thief::stealTargetBlock(BlockManager& board) {
     targetCellCount = 0;
     resolveTurnId = 0;
 
-    if (expectedCellCount <= 0 || targetCells.size() != static_cast<std::size_t>(expectedCellCount)) {
+    if (expectedCellCount <= 0 || targetCells.size() != static_cast<size_t>(expectedCellCount)) {
         return 0;
     }
 
@@ -41,7 +48,7 @@ int Thief::stealTargetBlock(BlockManager& board) {
 }
 
 int Thief::tryTargetBlock(float rate, BlockManager& board) {
-    const double roll = std::rand() / (RAND_MAX + 1.0);
+    const double roll = rand() / (RAND_MAX + 1.0);
     if (roll >= rate) {
         return 0;
     }
@@ -49,10 +56,10 @@ int Thief::tryTargetBlock(float rate, BlockManager& board) {
     constexpr int searchDepth = 5;
     constexpr int minimumCellCount = 4;
     const auto& cells = board.getCellList();
-    std::array<int, Util::MAXBOARDCOL> topRows;
+    array<int, Util::MAXBOARDCOL> topRows;
     topRows.fill(-1);
-    std::unordered_set<int> skippedBlockIds;
-    std::unordered_map<int, int> cellCounts;
+    unordered_set<int> skippedBlockIds;
+    unordered_map<int, int> cellCounts;
 
     for (int col = 0; col < Util::MAXBOARDCOL; ++col) {
         for (int row = 0; row < Util::MAXBOARDROW; ++row) {
@@ -71,7 +78,7 @@ int Thief::tryTargetBlock(float rate, BlockManager& board) {
         }
     }
 
-    std::vector<int> candidates;
+    vector<int> candidates;
     for (int col = 0; col < Util::MAXBOARDCOL; ++col) {
         const int topRow = topRows[col];
         if (topRow == -1) {
@@ -91,7 +98,7 @@ int Thief::tryTargetBlock(float rate, BlockManager& board) {
     if (candidates.empty()) {
         return 0;
     }
-    targetBlockId = candidates[std::rand() % candidates.size()]; 
+    targetBlockId = candidates[rand() % candidates.size()];
     targetCellCount = cellCounts.at(targetBlockId);
     for (const auto& row : cells) {
         for (const auto& cell : row) {

@@ -9,6 +9,15 @@ void EventManager::Subscribe(Events type, std::function<void()> handler) {
 	Subscribe(type, [handler = std::move(handler)](const GameEventData&) { handler(); });
 }
 
+void EventManager::SubscribeForRound(Events type, Handler handler) {
+	roundSubscribers[type].push_back(std::move(handler));
+}
+
+void EventManager::ClearRoundSubscriptions() {
+	roundSubscribers.clear();
+	roundEndedDuringDispatch = dispatching;
+}
+
 void EventManager::Publish(Events type, GameEventData data) {
 	auto& queue = dispatching ? children : pending;
 	queue.push_back({type, std::move(data)});
@@ -20,13 +29,23 @@ bool EventManager::DispatchNext() {
 	}
 	auto event = std::move(pending.front());
 	pending.pop_front();
-	const auto entry = subscribers.find(event.type);
-	if (entry == subscribers.end()) {
-		return true;
+	// 이벤트 처리 도중 획득한 증강은 다음 이벤트부터 받는다.
+	std::vector<Handler> roundHandlers;
+	const auto roundEntry = roundSubscribers.find(event.type);
+	if (roundEntry != roundSubscribers.end()) {
+		roundHandlers = roundEntry->second;
 	}
+	roundEndedDuringDispatch = false;
 	dispatching = true;
 	try {
-		for (const auto& handler : entry->second) {
+		const auto entry = subscribers.find(event.type);
+		if (entry != subscribers.end()) {
+			for (const auto& handler : entry->second) {
+				handler(event.data);
+			}
+		}
+		for (const auto& handler : roundHandlers) {
+			if (roundEndedDuringDispatch) break;
 			handler(event.data);
 		}
 	} catch (...) {

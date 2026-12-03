@@ -16,8 +16,10 @@ public:
 	explicit TrgOnBoardFull(int thresholdPercent = 70)
 		: thresholdPercent((std::clamp)(thresholdPercent, 1, 100)) {}
 
+	Events getEventType() const override { return Events::ON_PLACE; }
+
 	bool isTriggered(Events e, const GameContext& ctx) override {
-		if (e != Events::ON_PLACE) {
+		if (e != getEventType()) {
 			return false;
 		}
 
@@ -47,10 +49,6 @@ public:
 	}
 
 	int getThresholdPercent() const { return thresholdPercent; }
-
-	string getTriggerDesc() const override {
-		return "보드의 " + std::to_string(thresholdPercent) + "% 이상이 차 있을 때";
-	}
 
 	string getTriggerKey() const override {
 		return "board_full:" + std::to_string(thresholdPercent);

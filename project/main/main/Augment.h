@@ -48,13 +48,6 @@ public:
 
 	bool isValid() const { return trigger != nullptr && effect != nullptr; }
 
-	bool onEvent(Events e, GameContext& ctx) {
-		if (trigger != nullptr && effect != nullptr && trigger->isTriggered(e, ctx)) {
-			return effect->execute(ctx);
-		}
-		return false;
-	}
-
 	bool checkTrigger(Events e, const GameContext& ctx) {
 		return trigger != nullptr && effect != nullptr && trigger->isTriggered(e, ctx);
 	}
@@ -76,12 +69,8 @@ public:
 		return tKey + "=>" + eKey;
 	}
 
-	string getDescription() const {
-		const string tDesc = trigger != nullptr ? trigger->getTriggerDesc() : "";
-		const string eDesc = effect != nullptr ? effect->getEffectDesc() : "";
-		if (tDesc.empty()) return eDesc;
-		if (eDesc.empty()) return tDesc;
-		return tDesc + " -> " + eDesc;
+	bool operator==(const Augment& other) const {
+		return getComboKey() == other.getComboKey();
 	}
 
 	const ITrigger* getTrigger() const { return trigger.get(); }

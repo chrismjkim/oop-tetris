@@ -2,6 +2,7 @@
 #include "Colors.h"
 #include "DisplayManager.h"
 #include "Augment.h"
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -10,13 +11,11 @@
 #include <conio.h>
 
 using std::cin;
-using std::string;
 using std::wstring;
 using std::to_wstring;
 #pragma endregion
 
-std::optional<std::array<std::wstring, 3>> makeAugmentCardText(
-	std::string_view effectId, const ITrigger& trigger, const IEffect& effect);
+std::optional<std::array<std::wstring, 3>> makeAugmentCardText(const Augment& offer);
 
 static void writeConsoleText(const wstring& text) {
 	DWORD written;
@@ -147,18 +146,9 @@ void DisplayManager::showLayout() {
 	showControls();
 }
 
-static wstring widenAugmentText(const string& text) {
-	const int byteCount = static_cast<int>(text.size());
-	const int length = MultiByteToWideChar(CP_UTF8, 0, text.data(), byteCount, nullptr, 0);
-	if (length <= 0) return {};
-
-	wstring wide(length, L' ');
-	MultiByteToWideChar(CP_UTF8, 0, text.data(), byteCount, wide.data(), length);
-	return wide;
-}
-
 static constexpr std::wstring_view augmentPrompt = L"CHOOSE AUGMENT";
 
+// 증강 패널 3개를 띄우기
 void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex) {
 	setTextColor(Colors::YELLOW);
 	gotoxy(ab_x - previewWidth, ab_y - 3);
@@ -186,26 +176,9 @@ void DisplayManager::showAugmentPanel(const std::vector<Augment>& offers, std::s
 		gotoxy(ab_x, top + cardHeight - 1);
 		writeConsoleText(lowerEdge);
 
-		const Augment& offer = offers[index];
-		const ITrigger* trigger = offer.getTrigger();
-		const IEffect* effect = offer.getEffect();
-		std::string_view effectId = offer.getBlueprintId();
-		const auto separator = effectId.find('+');
-		if (separator != std::string_view::npos) {
-			effectId.remove_prefix(separator + 1);
-		}
+		const auto cardText = makeAugmentCardText(offers[index]);
+		if (!cardText) continue;
 
-		std::optional<std::array<wstring, 3>> cardText;
-		if (trigger != nullptr && effect != nullptr) {
-			cardText = makeAugmentCardText(effectId, *trigger, *effect);
-		}
-		if (!cardText) {
-			cardText = std::array{
-				widenAugmentText(offer.getName()),
-				trigger != nullptr ? widenAugmentText(trigger->getTriggerDesc()) : wstring{},
-				effect != nullptr ? widenAugmentText(effect->getEffectDesc()) : wstring{}
-			};
-		}
 		int textRow = top + 1;
 		for (const auto& line : *cardText) {
 			gotoxy(ab_x + 1, textRow++);

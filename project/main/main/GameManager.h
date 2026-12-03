@@ -83,27 +83,23 @@ private:
 	void handleGameClear();
 	void handleGameDefeat();
 
-	void handleBlockDestroyed(const GameEventData& data);
-	void handleLinesCleared(const GameEventData& data);
-	void handleStageCleared(const GameEventData& data);
 	void handleApplyAugment(const GameEventData& data);
 	void handleAugmentSelection(Inputs input);
-	void handleAugmentAcquired(const GameEventData& data);
 	void handleFinishSelection();
 
 	void handleFillerCellPlaced();
 	static void handleFillerLineClearDelay();
 	void handleFillerLineCheckRequested();
-	void handleDispatchChainedEvent(Events type);
 #pragma endregion
 
-	void queueAugmentEffects(Events type, const GameEventData& data);
 	void resolveThief();
 	void showHUD();
 	void showHUDAndBoard();
 	void showBoardWithCurrentBlock();
 	void showNextAndBoard();
 	void consumeCoolingForNewPiece();
+	void publishBlockPlacement(const GameEventData& data);
+	void advanceStage(const GameEventData& data);
 	void dispatchDestroyedBlocks(const GameEventData& clear);
 
 public:

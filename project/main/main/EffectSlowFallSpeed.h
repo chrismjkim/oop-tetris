@@ -25,12 +25,6 @@ public:
 	int getPieceCount() const { return pieceCount; }
 	float getSpeedMultiplier() const { return speedMultiplier; }
 
-	string getEffectDesc() const override {
-		const int percent = static_cast<int>(std::lround(speedMultiplier * 100.0f));
-		return "이후 새로 조작을 시작하는 조각 " + std::to_string(pieceCount)
-			+ "개의 자동 낙하 속도를 기본값의 " + std::to_string(percent) + "%로 적용한다.";
-	}
-
 	string getEffectKey() const override {
 		const int percent = static_cast<int>(std::lround(speedMultiplier * 100.0f));
 		return "slow_fall_speed:" + std::to_string(pieceCount) + ":" + std::to_string(percent);

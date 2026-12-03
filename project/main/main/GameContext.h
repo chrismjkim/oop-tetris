@@ -47,12 +47,10 @@ struct GameContext
 	// 현재 이벤트 페이로드
 	AugmentEventData event{};
 
-	// 연출/게임 루프 연동 콜백 (미설정 시 보드 상태만 즉시 반영)
+	// 충전재 연출 및 줄 검사 이벤트 요청
 	std::function<void(int r, int c, const CellPtr& cell)> onFillerCellPlaced;
 	std::function<void()> onFillerLineClearDelay;
 	std::function<void()> requestFillerLineCheck;
-	std::function<int()> onFillerLineClear;
-	std::function<void(Events)> onDispatchChainedEvent;
 
 	GameContext(int& score, int& lines, int& currentStage, BlockManager& bm, StageManager& sm)
 		: score(score), lines(lines), currentStage(currentStage), bm(bm), sm(sm) {

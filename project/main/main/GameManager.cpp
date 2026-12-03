@@ -9,7 +9,7 @@
 #include <utility>
 
 GameManager::GameManager() :
-	score(0), lines(0), bm(), dm(), im(), sm(), em(), am(), thief(),
+	score(0), lines(0), bm(), dm(), im(), sm(), em(), am(em), thief(),
 	ctx(score, lines, sm.getCurrentStageRef(), bm, sm) {
 	
 	subscribeInputEvents();
@@ -50,29 +50,15 @@ void GameManager::subscribeTurnEvents() {
 }
 
 void GameManager::subscribeAugmentEvents() {
-	em.Subscribe(Events::ON_BLOCK_DESTROYED, [this](const GameEventData& data) { handleBlockDestroyed(data); });
-	em.Subscribe(Events::ON_CLEAR_LINE, [this](const GameEventData& data) { handleLinesCleared(data); });
-	em.Subscribe(Events::ON_STAGE_CLEAR, [this](const GameEventData& data) { handleStageCleared(data); });
 	em.Subscribe(Events::APPLY_AUGMENT, [this](const GameEventData& data) { handleApplyAugment(data); });
 	em.Subscribe(Events::AUGMENT_SELECTION_INPUT, [this](const GameEventData& data) { handleAugmentSelection(data.input); });
-	em.Subscribe(Events::ON_ACQUIRE, [this](const GameEventData& data) { handleAugmentAcquired(data); });
 	em.Subscribe(Events::FINISH_SELECTION, [this]() { handleFinishSelection(); });
-}
-
-void GameManager::queueAugmentEffects(Events type, const GameEventData& data) {
-	ctx.event = data;
-	for (size_t index : am.matchEvent(type, ctx)) {
-		GameEventData effect = data;
-		effect.augmentIndex = index;
-		em.Publish(Events::APPLY_AUGMENT, std::move(effect));
-	}
 }
 
 void GameManager::setupAugmentCallbacks() {
 	ctx.onFillerCellPlaced = [this](int, int, const CellPtr&) { handleFillerCellPlaced(); };
 	ctx.onFillerLineClearDelay = []() { handleFillerLineClearDelay(); };
 	ctx.requestFillerLineCheck = [this]() { handleFillerLineCheckRequested(); };
-	ctx.onDispatchChainedEvent = [this](Events type) { handleDispatchChainedEvent(type); };
 }
 
 void GameManager::consumeCoolingForNewPiece() {
@@ -120,6 +106,7 @@ bool GameManager::addDebugAugment(Augment aug) {
 	const auto added = am.storeAugment(move(aug), ctx);
 	if (!added) return false;
 	GameEventData data(ctx.event);
+	acquisitionEffectApplied = false;
 	data.augmentIndex = *added;
 	data.turnId = turnId;
 	em.Publish(Events::ON_ACQUIRE, data);

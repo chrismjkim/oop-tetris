@@ -30,15 +30,6 @@ private:
 		}
 	}
 
-	static const char* conditionName(BlockTriggerCondition cond) {
-		switch (cond) {
-		case BlockTriggerCondition::PLACE: return "설치";
-		case BlockTriggerCondition::COMPLETE_DESTROY: return "완전 파괴";
-		case BlockTriggerCondition::HOLD: return "홀드";
-		default: return "";
-		}
-	}
-
 	static const char* conditionKey(BlockTriggerCondition cond) {
 		switch (cond) {
 		case BlockTriggerCondition::PLACE: return "place";
@@ -52,28 +43,22 @@ public:
 	TrgOnBlockAction(BlockType targetShape, BlockTriggerCondition condition)
 		: targetShape(targetShape), condition(condition) {}
 
-	bool isTriggered(Events e, const GameContext& ctx) override {
-		if (ctx.event.blockType != targetShape) {
-			return false;
-		}
+	Events getEventType() const override {
 		switch (condition) {
-		case BlockTriggerCondition::PLACE:
-			return e == Events::ON_PLACE;
-		case BlockTriggerCondition::COMPLETE_DESTROY:
-			return e == Events::ON_BLOCK_DESTROYED && ctx.event.destroyedByLineClear;
-		case BlockTriggerCondition::HOLD:
-			return e == Events::ON_HOLD;
-		default:
-			return false;
+		case BlockTriggerCondition::PLACE: return Events::ON_PLACE;
+		case BlockTriggerCondition::COMPLETE_DESTROY: return Events::ON_BLOCK_DESTROYED;
+		case BlockTriggerCondition::HOLD: return Events::ON_HOLD;
+		default: return Events::NONE;
 		}
+	}
+
+	bool isTriggered(Events e, const GameContext& ctx) override {
+		return e == getEventType() && ctx.event.blockType == targetShape &&
+			(condition != BlockTriggerCondition::COMPLETE_DESTROY || ctx.event.destroyedByLineClear);
 	}
 
 	BlockType getTargetShape() const { return targetShape; }
 	BlockTriggerCondition getCondition() const { return condition; }
-
-	string getTriggerDesc() const override {
-		return string(shapeName(targetShape)) + " 조각 " + conditionName(condition) + " 시";
-	}
 
 	string getTriggerKey() const override {
 		return string("block_action:") + shapeName(targetShape) + ":" + conditionKey(condition);

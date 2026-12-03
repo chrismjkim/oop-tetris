@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+#include "Augment.h"
 #include "EffectFillVoid.h"
 #include "TrgOnBlockAction.h"
 #include "TrgOnBoardFull.h"
@@ -82,8 +83,19 @@ static std::wstring_view getCardTriggerLine(const ITrigger& trigger) {
 	return L"발동 시";
 }
 
-std::optional<std::array<std::wstring, 3>> makeAugmentCardText(
-	std::string_view effectId, const ITrigger& trigger, const IEffect& effect) {
+std::optional<std::array<std::wstring, 3>> makeAugmentCardText(const Augment& offer) {
+	const ITrigger* trigger = offer.getTrigger();
+	const IEffect* effect = offer.getEffect();
+	if (trigger == nullptr || effect == nullptr) {
+		return std::nullopt;
+	}
+
+	std::string_view effectId = offer.getBlueprintId();
+	const auto separator = effectId.find('+');
+	if (separator != std::string_view::npos) {
+		effectId.remove_prefix(separator + 1);
+	}
+
 	const AugmentCardInfo* info = nullptr;
 	const auto entry = std::find_if(cardInfo.begin(), cardInfo.end(), [effectId](const AugmentCardInfo& item) {
 		return item.effectId == effectId;
@@ -100,18 +112,18 @@ std::optional<std::array<std::wstring, 3>> makeAugmentCardText(
 		}
 		info = &*extra;
 	}
-	if (const auto* fill = dynamic_cast<const EffectFillVoid*>(&effect);
+	if (const auto* fill = dynamic_cast<const EffectFillVoid*>(effect);
 		fill != nullptr && fill->getScope() == VoidFillScope::IMPORTED_ROWS) {
 		info = &importedFillInfo;
 	}
 
 	std::wstring title(info->name);
-	if (const auto* block = dynamic_cast<const TrgOnBlockAction*>(&trigger)) {
+	if (const auto* block = dynamic_cast<const TrgOnBlockAction*>(trigger)) {
 		title += L" (";
 		title += static_cast<wchar_t>(getBlockLetter(block->getTargetShape()));
 		title += L"블록)";
 	}
 
-	const auto firstLine = info->firstLine.empty() ? getCardTriggerLine(trigger) : info->firstLine;
+	const auto firstLine = info->firstLine.empty() ? getCardTriggerLine(*trigger) : info->firstLine;
 	return std::array{title, std::wstring(firstLine), std::wstring(info->secondLine)};
 }

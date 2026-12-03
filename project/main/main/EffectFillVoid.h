@@ -71,6 +71,7 @@ public:
 	}
 
 	bool execute(GameContext& ctx) override {
+		if (!ctx.requestFillerLineCheck) return false;
 		flushVoidFlags(ctx);
 
 		const int targetCount = baseFillCount + std::max(0, ctx.fillerAmount);
@@ -104,66 +105,12 @@ public:
 
 		flushVoidFlags(ctx);
 
-		if (ctx.requestFillerLineCheck) {
-			ctx.requestFillerLineCheck();
-			return true;
-		}
-
-		// 게임 루프 없이 효과를 단독으로 사용하는 경우의 동기 처리.
-		const auto& cells = ctx.bm.getCellList();
-		bool hasFullLine = false;
-		for (int r = 0; r < Util::MAXBOARDROW; ++r) {
-			bool full = true;
-			for (int c = 0; c < Util::MAXBOARDCOL; ++c) {
-				if (cells[r][c] == nullptr) {
-					full = false;
-					break;
-				}
-			}
-			if (full) {
-				hasFullLine = true;
-				break;
-			}
-		}
-
-		if (hasFullLine) {
-			if (ctx.onFillerLineClearDelay) {
-				ctx.onFillerLineClearDelay();
-			}
-			if (ctx.onFillerLineClear) {
-				ctx.onFillerLineClear();
-			}
-			else {
-				const int cleared = ctx.bm.clearFullLines();
-				if (cleared > 0) {
-					ctx.lines += cleared;
-					ctx.score += cleared * (100 + (ctx.currentStage * 10));
-					ctx.dirtyVoidColumns.fill(true);
-					flushVoidFlags(ctx);
-					if (ctx.onDispatchChainedEvent) {
-						const AugmentEventData savedEvent = ctx.event;
-						ctx.event.clearedLines = cleared;
-						ctx.event.downgradedReinforcedCount = 0;
-						ctx.event.isFromFiller = true;
-						ctx.onDispatchChainedEvent(Events::ON_CLEAR_LINE);
-						ctx.event = savedEvent;
-					}
-				}
-			}
-		}
-
+		ctx.requestFillerLineCheck();
 		return true;
 	}
 
 	VoidFillScope getScope() const { return scope; }
 	int getBaseFillCount() const { return baseFillCount; }
-
-	string getEffectDesc() const override {
-		if (scope == VoidFillScope::IMPORTED_ROWS) {
-			return "반입된 줄의 공극을 아래·왼쪽 순으로 충전재로 채운다 (기본 " + std::to_string(baseFillCount) + "칸).";
-		}
-		return "보드의 공극을 아래·왼쪽 순으로 충전재로 채운다 (기본 " + std::to_string(baseFillCount) + "칸).";
-	}
 
 	string getEffectKey() const override {
 		const string scopeKey = (scope == VoidFillScope::IMPORTED_ROWS) ? "imported" : "all";
