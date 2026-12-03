@@ -158,6 +158,7 @@
     <ClInclude Include="Colors.h" />
     <ClInclude Include="CutScene.h" />
     <ClInclude Include="CutSceneArt.h" />
+    <ClInclude Include="CutSceneArtData.h" />
     <ClInclude Include="EffectCompressGiantBlock.h" />
     <ClInclude Include="EffectCoolant.h" />
     <ClInclude Include="EffectDowngradeAdjacentReinforced.h" />
@@ -207,6 +208,8 @@
     <ClCompile Include="BlockManager.cpp" />
     <ClCompile Include="BoardManager.cpp" />
     <ClCompile Include="Cell.cpp" />
+    <ClCompile Include="CutSceneArt.cpp" />
+    <ClCompile Include="CutSceneArtData.cpp" />
     <ClCompile Include="EventManager.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="DisplayManager.cpp" />

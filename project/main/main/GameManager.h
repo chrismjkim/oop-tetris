@@ -24,11 +24,14 @@ private:
 	int score = 0, lines = 0;
 	int turnId = 0;
 	int tick = 0;
+	int artTick = 0;
+	int artFrame = 0;
 	bool running = true;
 	bool acquisitionEffectApplied = false; // addDebugAugment의 동기 반환값
 	std::size_t selectedAugmentIndex = 0;
 	bool gameOver = false;
 	bool gameCleared = false;
+	bool endingShown = false;
 	bool linesClearedSinceSpawn = false;
 	bool currentPieceCooled = false;
 	bool heldPieceCooled = false;
@@ -48,6 +51,8 @@ private:
 	void cleanupGame();
 	bool Update();
 	void LateUpdate();
+	void updateSceneArt();
+	int getRevealedArtRows();
 	void handleEvents();
 
 	void subscribeInputEvents();

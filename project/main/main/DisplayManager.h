@@ -24,6 +24,8 @@ private:
 	int ab_x = Util::getDisplayX();
 	int ab_y = Util::getDisplayY();
 	static constexpr int previewWidth = 12;
+	int halfBlockWidth = 1;
+	int detectHalfBlockWidth();
 	void showPreviewFrame(int x, const wchar_t* title);
 	void drawCell(const CellPtr& cell, int backgroundColor);
 public:
@@ -31,17 +33,21 @@ public:
 	void gotoxy(int x, int y);
 	void gotoxyFromRC(int row, int col);
 	void showLogo();
+	void showOpeningCutScene();
 	int showKeys(int maxLevel = 8);
 	void showBlock(Block& block);
 	void showGameBoard();
-	void showLayout();
+	void showLayout(int stage, int starFrame, int revealedRows);
 	void showAugmentPanel(const std::vector<Augment>& offers, std::size_t selectedIndex);
 	void clearAugmentPrompt();
 	void showHUD(int level, int score, int lines, int lineTarget = 0);
 	void showHold(const Block& block);
 	void showNext(const Block& block);
 	void showGhost(const Block& block);
-	void showStageArt();
+	void showStageArt(int stage, int starFrame, int revealedRows);
+	void updateStageArt(int stage, int starFrame, int revealedRows);
+	void showStageClearHalo(int clearedStage, bool isFinalStage);
+	void showEndingScreen(bool victory, int score, int lines, int animFrame, bool clearFirst);
 	void showControls();
 	void showGameStat(const int level, const int score, const int lines);
 	void setTextColor(Colors color);

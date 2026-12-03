@@ -17,6 +17,9 @@ GameEventData blockEventData(const Block& block, int turnId) {
 void GameManager::handleStartRound() {
 	gameOver = false;
 	gameCleared = false;
+	endingShown = false;
+	artTick = 0;
+	artFrame = 0;
 	bm.Resume();
 	bm.resetBlocks();
 	score = 0;
@@ -35,7 +38,7 @@ void GameManager::handleStartRound() {
 	const Stage stage = sm.getCurrentStageData();
 	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
 	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
-	dm.showLayout();
+	dm.showLayout(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
 	showHUD();
 	Sound::instance().beginRound();
 
@@ -212,7 +215,10 @@ void GameManager::handleLineCheck(GameEventData data) {
 
 void GameManager::handleStageProgressCheck(const GameEventData& data) {
 	if (gameCleared) return;
-	if (!sm.checkStageCleared(lines)) return;
+	if (!sm.checkStageCleared(lines)) {
+		dm.updateStageArt(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
+		return;
+	}
 
 	advanceStage(data);
 	if (!gameCleared) em.Publish(Events::CHECK_STAGE_PROGRESS, data);
@@ -281,6 +287,7 @@ void GameManager::advanceStage(const GameEventData& data) {
 	if (gameCleared) return;
 
 	const bool finalStage = sm.checkGameCleared();
+	dm.showStageClearHalo(sm.getCurrentStage() + 1, finalStage);
 	if (finalStage) {
 		// 마지막 스테이지 증강만 마치고, 보류 중인 턴과 입력은 전부 취소
 		gameCleared = true;
@@ -292,6 +299,7 @@ void GameManager::advanceStage(const GameEventData& data) {
 		bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
 		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 		showHUD();
+		dm.updateStageArt(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
 	}
 	em.Publish(Events::ON_STAGE_CLEAR, data);
 	if (finalStage) em.Publish(Events::GAME_CLEAR, data);
@@ -316,7 +324,7 @@ void GameManager::handleAugmentSelection(Inputs input) {
 		if (!added) return;
 		Sound::instance().play(SoundCue::Choose);
 		dm.clearAugmentPrompt();
-		dm.showLayout();
+		dm.showLayout(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
 		GameEventData data;
 		data.augmentIndex = *added;
 		data.turnId = turnId;

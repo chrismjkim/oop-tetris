@@ -124,6 +124,7 @@ void GameManager::run() {
 	init();
 	Sound::instance().play(SoundCue::Start);
 	dm.showLogo();
+	dm.showOpeningCutScene();
 
 	running = true;
 	em.Publish(Events::START_ROUND);
@@ -152,7 +153,28 @@ void GameManager::cleanupGame() {
 bool GameManager::Update() {
 	im.processInput(im.checkInput(), em);
 	handleEvents();
+	if (running) updateSceneArt();
 	return running;
+}
+
+void GameManager::updateSceneArt() {
+	if (gameOver || gameCleared) {
+		if (!endingShown) {
+			artTick = 0;
+			artFrame = 0;
+			dm.showEndingScreen(gameCleared, score, lines, artFrame, true);
+			endingShown = true;
+		}
+		else if (++artTick >= 4) {
+			artTick = 0;
+			dm.showEndingScreen(gameCleared, score, lines, ++artFrame, false);
+		}
+		return;
+	}
+	if (!bm.isPaused() && ++artTick >= 8) {
+		artTick = 0;
+		dm.updateStageArt(sm.getCurrentStage() + 1, ++artFrame, getRevealedArtRows());
+	}
 }
 
 void GameManager::LateUpdate() {
@@ -162,6 +184,15 @@ void GameManager::LateUpdate() {
 }
 
 #pragma endregion
+
+int GameManager::getRevealedArtRows() {
+	const int idx = sm.getCurrentStage();
+	const int prevTarget = (idx > 0) ? sm.getStageData(idx - 1).getClearLines() : 0;
+	const int currTarget = sm.getCurrentStageData().getClearLines();
+	const int stageLines = (std::max)(0, lines - prevTarget);
+	const int stageGoal = (std::max)(1, currTarget - prevTarget);
+	return std::clamp((stageLines * Util::MAXBOARDROW) / stageGoal, 0, Util::MAXBOARDROW);
+}
 
 void GameManager::showHUD() {
 	dm.showHUD(sm.getCurrentStage() + 1, score, lines, sm.getCurrentStageData().getClearLines());
