@@ -27,11 +27,3 @@ enum class Colors {
 	BLOCK_S = 0x6CED18,
 	BLOCK_Z = 0xE92648,
 };
-
-inline constexpr int I = 0x07D5F2;
-inline constexpr int O = 0xFACF21;
-inline constexpr int T = 0xA803F5;
-inline constexpr int J = 0x4275E4;
-inline constexpr int L = 0xF37323;
-inline constexpr int S = 0x6CED18;
-inline constexpr int Z = 0xE92648;

@@ -82,17 +82,17 @@ bool AugmentGenerator::hasOwnedFiller(const vector<Augment>& list) {
 
 // 증강 후보 1개 생성
 Augment AugmentGenerator::generateAugment(
-	const AugmentOfferContext& offerCtx,
+	const AugmentOfferContext& context,
 	const vector<Augment>& ownedAugments,
 	const vector<Augment>& batchAugments,
 	StageGimmick requireGimmick) {
-	const bool fillerUnlocked = offerCtx.hasFillerAugment || hasOwnedFiller(ownedAugments);
+	const bool fillerUnlocked = context.hasFillerAugment || hasOwnedFiller(ownedAugments);
 
 	// 이펙트를 하나 뽑고
 	vector<const EffectFactory*> ableEffects;
 	for (const auto& ef : effectPool) {
 		if (!ef.create) continue;
-		if (!offerCtx.activeGimmicks.has(ef.requiredGimmick)) continue;
+		if (!context.activeGimmicks.has(ef.requiredGimmick)) continue;
 		if (ef.requireFillerAugment && !fillerUnlocked) continue;
 		if (ef.uniquePerRun && (hasOwnedId(ownedAugments, ef.id) || hasOwnedId(batchAugments, ef.id))) {
 			continue;
@@ -117,7 +117,7 @@ Augment AugmentGenerator::generateAugment(
 		vector<TriggerCandidate> ableTriggers;
 		for (const auto& tf : triggerPool) {
 			if (!tf.create) continue;
-			if (!offerCtx.activeGimmicks.has(tf.gimmick)) continue;
+			if (!context.activeGimmicks.has(tf.gimmick)) continue;
 			if (requireGimmick != StageGimmick::NONE &&
 				chosenEff->requiredGimmick != requireGimmick && tf.gimmick != requireGimmick) {
 				continue;
@@ -164,17 +164,17 @@ Augment AugmentGenerator::generateAugment(
 }
 
 Augment AugmentGenerator::generateRandom(
-	const AugmentOfferContext& offerCtx,
+	const AugmentOfferContext& context,
 	const vector<Augment>& ownedAugments) {
 	const vector<Augment> emptyBatch;
-	return generateAugment(offerCtx, ownedAugments, emptyBatch, offerCtx.guaranteedGimmick);
+	return generateAugment(context, ownedAugments, emptyBatch, context.guaranteedGimmick);
 }
 
 Augment AugmentGenerator::generateRandomForGimmick(
 	StageGimmick gimmick,
-	const AugmentOfferContext& offerCtx,
+	const AugmentOfferContext& context,
 	const vector<Augment>& ownedAugments) {
-	AugmentOfferContext effective = offerCtx;
+	AugmentOfferContext effective = context;
 	if (gimmick != StageGimmick::NONE) {
 		effective.activeGimmicks.enable(gimmick);
 	}
@@ -183,22 +183,22 @@ Augment AugmentGenerator::generateRandomForGimmick(
 }
 
 vector<Augment> AugmentGenerator::generateOffers(
-	const AugmentOfferContext& offerCtx,
+	const AugmentOfferContext& context,
 	const vector<Augment>& ownedAugments)
 	{
 	vector<Augment> result;
 	result.reserve(3);
 
-	if (offerCtx.guaranteedGimmick != StageGimmick::NONE &&
-		offerCtx.activeGimmicks.has(offerCtx.guaranteedGimmick)) {
-		Augment aug = generateAugment(offerCtx, ownedAugments, result, offerCtx.guaranteedGimmick);
+	if (context.guaranteedGimmick != StageGimmick::NONE &&
+		context.activeGimmicks.has(context.guaranteedGimmick)) {
+		Augment aug = generateAugment(context, ownedAugments, result, context.guaranteedGimmick);
 		if (aug.isValid()) {
 			result.push_back(move(aug));
 		}
 	}
 
 	while (result.size() < 3) {
-		Augment next = generateAugment(offerCtx, ownedAugments, result, StageGimmick::NONE);
+		Augment next = generateAugment(context, ownedAugments, result, StageGimmick::NONE);
 		if (!next.isValid()) {
 			break;
 		}
