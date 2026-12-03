@@ -38,6 +38,9 @@ int Thief::stealTargetBlock(BlockManager& board) {
     resolveTurnId = 0;
 
     if (expectedCellCount <= 0 || targetCells.size() != static_cast<size_t>(expectedCellCount)) {
+        for (const auto& [row, col] : targetCells) {
+            cells[row][col]->setIsThiefTargeted(false);
+        }
         return 0;
     }
 

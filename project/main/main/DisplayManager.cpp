@@ -316,6 +316,7 @@ void DisplayManager::showNext(const Block& block) {
 void DisplayManager::showGhost(const Block& block) {
 	const auto& cells = block.getCells();
 	for (int row = 0; row < 4; ++row) {
+		if (block.getRow() + row < 0) continue;
 		for (int col = 0; col < 4; ++col) {
 			const auto& cell = cells[row][col];
 			if (cell == nullptr) {
@@ -507,7 +508,7 @@ void DisplayManager::eraseBlock(Block& block) {
 	int c = block.getCol();	
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
-			if (i + r < Util::MAXBOARDROW && j + c < Util::MAXBOARDCOL) {
+			if (i + r >= 0 && i + r < Util::MAXBOARDROW && j + c < Util::MAXBOARDCOL) {
 				gotoxyFromRC(r + i, c + j);
 			}
 		}
@@ -521,8 +522,8 @@ void DisplayManager::showBlock(Block& block) {
 
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
-			gotoxyFromRC(r + i, c + j);
-			if (cells[i][j] != nullptr) {
+			if (r + i >= 0 && cells[i][j] != nullptr) {
+				gotoxyFromRC(r + i, c + j);
 				drawCell(cells[i][j]);
 			}
 		}

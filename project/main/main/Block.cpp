@@ -1,5 +1,6 @@
 ﻿#include "Block.h"
 #include "Colors.h"
+#include <algorithm>
 
 Block::Block() = default;
 
@@ -27,6 +28,7 @@ Block::Block(BlockType type, int blockid, bool isGiant)
 		}
 	}
 	spawnCells = cells;
+	resetForSpawn();
 }
 
 
@@ -40,7 +42,11 @@ const array<array<CellPtr, 4>, 4>& Block::getCells() const {
 }
 
 void Block::resetForSpawn() {
-	row = spawnRow;
+	// 높이가 4칸인 블록도 보드 밖에서 시작한다.
+	const auto& bottomRow = spawnCells.back();
+	const bool hasBottomCell = std::any_of(bottomRow.begin(), bottomRow.end(),
+		[](const CellPtr& cell) { return cell != nullptr; });
+	row = hasBottomCell ? spawnRow - 1 : spawnRow;
 	col = spawnCol;
 	cells = spawnCells;
 }

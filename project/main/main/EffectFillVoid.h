@@ -54,7 +54,7 @@ public:
 		}
 
 		bool below = false;
-		ctx.isVoid[H - 1][x] = (cells[H - 1][x] == nullptr) && (cells[H - 2][x] != nullptr);
+		ctx.isVoid[H - 1][x] = (cells[H - 1][x] == nullptr) && above[H - 1];
 		for (int y = H - 2; y >= 0; --y) {
 			below = below || (cells[y + 1][x] != nullptr);
 			ctx.isVoid[y][x] = (cells[y][x] == nullptr) && above[y] && below;

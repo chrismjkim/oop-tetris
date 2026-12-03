@@ -35,6 +35,7 @@ private:
 	int holdLockedBlockId = 0;
 	Block takeNextBlock();
 	bool moveBlock(int dr, int dc);
+	bool canOccupyCell(int row, int col, int ignoredBlockId = 0) const;
 	
 public:
 	BlockManager() = default;
@@ -61,6 +62,7 @@ public:
 	bool holdBlock(bool allowGiantHold = false);
 	bool dropBlock();
 	bool isGameOver();
+	bool isCurrentBlockAboveBoard() const;
 	Block& getCurrentBlock() { return currentBlock; }
 	const Block& getCurrentBlock() const { return currentBlock; }
 	const Block& getHeldBlock() const;

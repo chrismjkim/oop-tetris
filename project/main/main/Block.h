@@ -12,7 +12,7 @@ using std::unordered_map;
 class Block
 {
 private:
-	static constexpr int spawnRow = 0;
+	static constexpr int spawnRow = -3;
 	static constexpr int spawnCol = 5;
 	BlockType type = BlockType::I;
 	int blockid = 0;

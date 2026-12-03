@@ -158,6 +158,11 @@ void GameManager::handleHardDrop(const GameEventData& data) {
 }
 
 void GameManager::publishBlockPlacement(const GameEventData& data) {
+	if (bm.isCurrentBlockAboveBoard()) {
+		bm.removeBlock(bm.getCurrentBlock());
+		em.Publish(Events::GAME_DEFEAT);
+		return;
+	}
 	em.Publish(Events::ON_PLACE, data);
 	em.Publish(Events::CHECK_FULL_LINES, data);
 }

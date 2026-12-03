@@ -147,6 +147,17 @@ void BlockManager::removeBlock(Block& block) {
 
 
 
+bool BlockManager::canOccupyCell(int row, int col, int ignoredBlockId) const {
+	if (row >= ROW || col < 0 || col >= COL) {
+		return false;
+	}
+	if (row < 0) {
+		return true;
+	}
+	const auto& cell = cellList[row][col];
+	return cell == nullptr || (ignoredBlockId != 0 && cell->getBlockId() == ignoredBlockId);
+}
+
 bool BlockManager::canPlace(Block& block) const {
 	const auto& cells = block.getCells();
 	for (int i = 0; i < 4; ++i) {
@@ -157,7 +168,7 @@ bool BlockManager::canPlace(Block& block) const {
 
 			const int row = block.getRow() + i;
 			const int col = block.getCol() + j;
-			if (!isInside(row, col, 0, 0) || cellList[row][col] != nullptr) {
+			if (!canOccupyCell(row, col)) {
 				return false;
 			}
 		}
@@ -179,7 +190,7 @@ bool BlockManager::moveBlock(int dr, int dc) {
 				int nextR = r + i + dr;
 				int nextC = c + j + dc;
 
-				if (!isInside(r + dr, c + dc, i, j) || cellList[nextR][nextC] != nullptr) {
+				if (!canOccupyCell(nextR, nextC)) {
 					appendBlock(currentBlock);
 					return false;
 				}
@@ -234,6 +245,18 @@ bool BlockManager::isGameOver() {
 	return !canPlace(nextBlock);
 }
 
+bool BlockManager::isCurrentBlockAboveBoard() const {
+	const auto& cells = currentBlock.getCells();
+	for (int i = 0; i < 4 && currentBlock.getRow() + i < 0; ++i) {
+		for (const auto& cell : cells[i]) {
+			if (cell != nullptr) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void BlockManager::calculateGhostBlock() {
 	const Block& block = currentBlock;
 	ghostBlock = block;
@@ -249,11 +272,7 @@ void BlockManager::calculateGhostBlock() {
 				if (cells[i][j] == nullptr) {
 					continue;
 				}
-				if (!isInside(nextRow, col, i, j)) {
-					return;
-				}
-				const auto& occupied = cellList[nextRow + i][col + j];
-				if (occupied != nullptr && occupied->getBlockId() != block.getBlockid()) {
+				if (!canOccupyCell(nextRow + i, col + j, block.getBlockid())) {
 					return;
 				}
 			}
@@ -295,7 +314,7 @@ bool BlockManager::rotateBlock() {
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (rotatedCells[i][j] != nullptr) {
-				if (!isInside(r, c, i, j) || cellList[r + i][c + j] != nullptr) {
+				if (!canOccupyCell(r + i, c + j)) {
 					appendBlock(currentBlock);
 					return false;
 				}
