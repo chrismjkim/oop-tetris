@@ -1,10 +1,11 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include <array>
 #include <optional>
 #include <string>
 #include <string_view>
 
 #include "Augment.h"
+#include "BlockType.h"
 #include "EffectFillVoid.h"
 #include "TrgOnBlockAction.h"
 #include "TrgOnBoardFull.h"
@@ -37,25 +38,12 @@ static constexpr std::array<AugmentCardInfo, 9> additionalCardInfo{{
 	{ "eff_coolant", L"냉각제", L"자동 낙하 속도", L"50% 감소" },
 	{ "eff_cctv", L"CCTV 설치", L"도둑 출현 확률", L"50% 감소 (곱연산)" },
 	{ "eff_panic_slow", L"패닉하지 않기", L"보드 70% 이상 시", L"자동 낙하 50% 감소" },
-	{ "eff_flexible_process", L"유연한 공정", L"", L"일반 충전재 1회 발동" },
+	{ "eff_flexibl	e_process", L"유연한 공정", L"", L"일반 충전재 1회 발동" },
 	{ "eff_slow_steady", L"천천히 꾸준히", L"", L"다음 1개 낙하 50% 감소" },
 	{ "eff_softener", L"연화제", L"", L"인접 강화 칸 일반화" },
 	{ "eff_encore", L"앵콜", L"", L"10%로 같은 블록 등장" },
 	{ "eff_artful_exit", L"갈 때도 예술로", L"", L"무작위 강화 3칸 약화" },
 }};
-
-static char getBlockLetter(BlockType type) {
-	switch (type) {
-	case BlockType::I: return 'I';
-	case BlockType::O: return 'O';
-	case BlockType::T: return 'T';
-	case BlockType::J: return 'J';
-	case BlockType::L: return 'L';
-	case BlockType::S: return 'S';
-	case BlockType::Z: return 'Z';
-	}
-	return '?';
-}
 
 static std::wstring_view getCardTriggerLine(const ITrigger& trigger) {
 	if (const auto* block = dynamic_cast<const TrgOnBlockAction*>(&trigger)) {

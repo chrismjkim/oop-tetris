@@ -1,8 +1,9 @@
 ﻿#pragma once
 #include "Block.h"
+#include "BlockType.h"
 #include <array>
 
-constexpr int BAG_SIZE = 7;
+constexpr int BAG_SIZE = static_cast<int>(ALL_SHAPES.size());
 
 class SevenBag
 {

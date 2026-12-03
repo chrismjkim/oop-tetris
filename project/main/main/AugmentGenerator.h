@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <array>
 #include <functional>
 #include <memory>
 #include <string>
@@ -58,12 +59,20 @@ struct EffectFactory
 class AugmentGenerator
 {
 private:
+	static constexpr std::array ALL_BLOCK_CONDITIONS = {
+		BlockTriggerCondition::PLACE,
+		BlockTriggerCondition::COMPLETE_DESTROY,
+		BlockTriggerCondition::HOLD
+	};
+
 	vector<TriggerFactory> triggerPool;
 	vector<EffectFactory> effectPool;
 
 	static bool hasOwnedId(const vector<Augment>& list, const string& id);
 	static bool hasOwnedFiller(const vector<Augment>& list);
-	static string blockTypeName(BlockType type);
+	static string blockTypeName(BlockType type) {
+		return string(1, getBlockLetter(type));
+	}
 
 	Augment generateAugment(
 		const AugmentOfferContext& offerCtx,

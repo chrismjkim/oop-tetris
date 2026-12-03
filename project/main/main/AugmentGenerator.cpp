@@ -1,7 +1,6 @@
 ﻿#include "AugmentGenerator.h"
 
 #include <algorithm>
-#include <array>
 #include <cstdlib>
 
 #include "TrgOnAcquire.h"
@@ -23,22 +22,10 @@
 #include "EffectSoftener.h"
 
 using std::any_of;
-using std::array;
 using std::find;
 using std::make_unique;
 using std::move;
 using std::rand;
-
-static constexpr array<BlockType, 7> ALL_SHAPES = {
-	BlockType::I, BlockType::O, BlockType::T, BlockType::J,
-	BlockType::L, BlockType::S, BlockType::Z
-};
-
-static constexpr array<BlockTriggerCondition, 3> ALL_BLOCK_CONDITIONS = {
-	BlockTriggerCondition::PLACE,
-	BlockTriggerCondition::COMPLETE_DESTROY,
-	BlockTriggerCondition::HOLD
-};
 
 AugmentGenerator::AugmentGenerator() {
 	registerDefaultPools();
@@ -65,19 +52,6 @@ Augment AugmentGenerator::compose(
 	StageGimmick gimmick,
 	bool uniquePerRun) {
 	return Augment(move(id), move(name), move(trigger), move(effect), gimmick, uniquePerRun);
-}
-
-string AugmentGenerator::blockTypeName(BlockType type) {
-	switch (type) {
-	case BlockType::I: return "I";
-	case BlockType::O: return "O";
-	case BlockType::T: return "T";
-	case BlockType::J: return "J";
-	case BlockType::L: return "L";
-	case BlockType::S: return "S";
-	case BlockType::Z: return "Z";
-	default: return "?";
-	}
 }
 
 BlockType AugmentGenerator::pickRandomShape() {

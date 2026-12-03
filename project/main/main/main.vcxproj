@@ -200,6 +200,8 @@
   <ItemGroup>
     <ClCompile Include="AugmentCardInfo.cpp" />
     <ClCompile Include="AugmentGenerator.cpp" />
+    <ClCompile Include="AugmentGeneratorEffects.cpp" />
+    <ClCompile Include="AugmentGeneratorTriggers.cpp" />
     <ClCompile Include="AugmentManager.cpp" />
     <ClCompile Include="Block.cpp" />
     <ClCompile Include="BlockManager.cpp" />

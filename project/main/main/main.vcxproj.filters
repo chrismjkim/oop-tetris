@@ -254,6 +254,12 @@
     <ClCompile Include="GameManagerHandlers.cpp">
       <Filter>소스 파일\Managers</Filter>
     </ClCompile>
+    <ClCompile Include="AugmentGeneratorTriggers.cpp">
+      <Filter>소스 파일\Augments</Filter>
+    </ClCompile>
+    <ClCompile Include="AugmentGeneratorEffects.cpp">
+      <Filter>소스 파일\Augments</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="main.rc">

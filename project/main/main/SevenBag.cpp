@@ -21,17 +21,6 @@ void SevenBag::clearBag() {
 }
 
 void SevenBag::restoreBag() {
-	constexpr BlockType types[BAG_SIZE] = 
-	{
-		BlockType::I, 
-		BlockType::O, 
-		BlockType::T, 
-		BlockType::J,
-		BlockType::L, 
-		BlockType::S, 
-		BlockType::Z
-	};
-
 	clearBag();
 	constexpr double giantBagChance = 0.14;
 	int giantIndex = -1;
@@ -41,7 +30,7 @@ void SevenBag::restoreBag() {
 	// 뒤에서 꺼내므로 복원할 때는 역순으로 채운다.
 	for (int i = BAG_SIZE - 1; i >= 0; --i) {
 		Block& block = bag[count];
-		block = Block(types[i], ++lastBlockId, i == giantIndex);
+		block = Block(ALL_SHAPES[i], ++lastBlockId, i == giantIndex);
 
 		if (reinforceRate > 0.0f && rand() / (RAND_MAX + 1.0) < reinforceRate) {
 			array<Cell*, 16> occupiedCells{};
