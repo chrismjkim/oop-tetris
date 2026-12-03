@@ -159,7 +159,6 @@
     <ClInclude Include="CutScene.h" />
     <ClInclude Include="CutSceneArt.h" />
     <ClInclude Include="CutSceneArtData.h" />
-    <ClInclude Include="EffectCompressGiantBlock.h" />
     <ClInclude Include="EffectCoolant.h" />
     <ClInclude Include="EffectDowngradeAdjacentReinforced.h" />
     <ClInclude Include="EffectDowngradeRandomReinforced.h" />

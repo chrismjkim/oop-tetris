@@ -182,6 +182,8 @@ void GameManager::LateUpdate() {
 
 int GameManager::getRevealedArtRows() {
 	const int idx = sm.getCurrentStage();
+	if (idx == 4) return Util::MAXBOARDROW; // 무한 스테이지는 완성된 궁전을 표시한다.
+
 	const int prevTarget = (idx > 0) ? sm.getStageData(idx - 1).getClearLines() : 0;
 	const int currTarget = sm.getCurrentStageData().getClearLines();
 	const int stageLines = (std::max)(0, lines - prevTarget);
@@ -220,8 +222,17 @@ void GameManager::resolveThief() {
 	GameEventData data;
 	data.turnId = turnId;
 	if (thief.hasPendingTarget()) {
-		data.blockId = thief.stealTargetBlock(bm);
-		if (data.blockId != 0) em.Publish(Events::ON_BLOCK_STOLEN, data);
+		TheftCancellation cancellation;
+		data.blockId = thief.stealTargetBlock(bm, &cancellation);
+		if (data.blockId != 0) {
+			em.Publish(Events::ON_BLOCK_STOLEN, data);
+		}
+		else if (cancellation.blockId != 0) {
+			data.blockId = cancellation.blockId;
+			data.thiefWarningId = cancellation.warningId;
+			data.cancelledByLineClear = true;
+			em.Publish(Events::ON_THIEF_CANCELLED, data);
+		}
 		return;
 	}
 	const float thiefRate = sm.getCurrentStageData().getThiefRate() * ctx.thiefRateMultiplier;

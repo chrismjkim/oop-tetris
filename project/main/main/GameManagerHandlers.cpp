@@ -113,9 +113,10 @@ void GameManager::handleMoveRequested(const GameEventData& data) {
 }
 
 void GameManager::handleStepDownRequested() {
-	SlamCrush crush;
-	if (bm.moveDown(&crush)) {
-		publishSlamCrush(crush);
+	vector<SlamCrush> crushes;
+	const bool moved = bm.moveDown(&crushes);
+	publishSlamCrushes(crushes);
+	if (moved && crushes.empty()) {
 		em.Publish(Events::ON_MOVE_BLOCK, blockEventData(bm.getCurrentBlock(), turnId));
 	}
 	else {
@@ -130,9 +131,9 @@ void GameManager::handleRotateRequested() {
 }
 
 void GameManager::handleHardDropRequested() {
-	SlamCrush crush;
-	if (bm.dropBlock(&crush)) {
-		publishSlamCrush(crush);
+	vector<SlamCrush> crushes;
+	if (bm.dropBlock(&crushes)) {
+		publishSlamCrushes(crushes);
 		auto data = blockEventData(bm.getCurrentBlock(), turnId + 1);
 		data.hardDrop = true;
 		em.Publish(Events::ON_HARD_DROP, data);
@@ -161,14 +162,14 @@ void GameManager::handleHardDrop(const GameEventData& data) {
 	publishBlockPlacement(data);
 }
 
-void GameManager::publishSlamCrush(const SlamCrush& crush) {
-	if (crush.column < 0) return;
-
-	GameEventData data;
-	data.blockId = crush.blockId;
-	data.crushedColumn = crush.column;
-	data.turnId = turnId;
-	em.Publish(Events::ON_CELL_CRUSHED, data);
+void GameManager::publishSlamCrushes(const vector<SlamCrush>& crushes) {
+	for (const auto& crush : crushes) {
+		GameEventData data;
+		data.blockId = crush.blockId;
+		data.crushedColumn = crush.column;
+		data.turnId = turnId;
+		em.Publish(Events::ON_CELL_CRUSHED, data);
+	}
 }
 
 void GameManager::publishBlockPlacement(const GameEventData& data) {
@@ -222,6 +223,7 @@ void GameManager::handleLineCheck(GameEventData data) {
 	data.clearedLines = result.lines;
 	data.downgradedReinforcedCount = result.downgradedReinforcedCount;
 	if (data.clearedLines > 0) {
+		if (result.removedThiefTargetCell) thief.noteTargetCellCleared();
 		Sound::instance().playLineClear(data.clearedLines, data.downgradedReinforcedCount > 0);
 		lines += data.clearedLines;
 		linesClearedSinceSpawn = true;

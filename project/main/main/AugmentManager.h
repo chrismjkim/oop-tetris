@@ -18,8 +18,8 @@ struct GameContext;
 class AugmentManager
 {
 private:
-	int augmentOfferInterval = 10;
-	int nextOfferLine = 10;
+	int augmentOfferInterval = 5;
+	int nextOfferLine = 5;
 
 	vector<Augment> currentAug;
 	vector<Augment> pendingOffers; // 다음 뜰 증강 3개

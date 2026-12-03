@@ -14,7 +14,8 @@ using std::pair;
 using std::unordered_set;
 using std::unordered_map;
 
-int Thief::stealTargetBlock(BlockManager& board) {
+int Thief::stealTargetBlock(BlockManager& board, TheftCancellation* lineClearCancellation) {
+    if (lineClearCancellation) *lineClearCancellation = {};
     if (targetBlockId == 0) {
         return 0;
     }
@@ -33,13 +34,18 @@ int Thief::stealTargetBlock(BlockManager& board) {
         }
     }
 
+    const bool cancelledByLineClear = targetCellCleared;
     targetBlockId = 0;
     targetCellCount = 0;
     resolveTurnId = 0;
+    targetCellCleared = false;
 
     if (expectedCellCount <= 0 || targetCells.size() != static_cast<size_t>(expectedCellCount)) {
         for (const auto& [row, col] : targetCells) {
             cells[row][col]->setIsThiefTargeted(false);
+        }
+        if (lineClearCancellation && cancelledByLineClear) {
+            *lineClearCancellation = {blockId, warningId};
         }
         return 0;
     }
@@ -104,6 +110,8 @@ int Thief::tryTargetBlock(float rate, BlockManager& board, bool canStealGiantBlo
     }
     targetBlockId = candidates[rand() % candidates.size()];
     targetCellCount = cellCounts.at(targetBlockId);
+    ++warningId;
+    targetCellCleared = false;
     for (const auto& row : cells) {
         for (const auto& cell : row) {
             if (cell != nullptr && cell->getBlockId() == targetBlockId) {

@@ -87,30 +87,6 @@ void AugmentGenerator::registerDefaultTriggerPool() {
 	});
 
 	registerTriggerFactory({
-		"trg_giant_spawn_failed",
-		StageGimmick::GIANT_BLOCK,
-		TriggerCategory::GIANT_SPAWN_FAIL,
-		[]() -> unique_ptr<ITrigger> {
-			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::GIANT_SPAWN_FAILED);
-		},
-		[](const ITrigger&) -> string {
-			return "거대 생성 실패";
-		}
-	});
-
-	registerTriggerFactory({
-		"trg_lines_imported",
-		StageGimmick::LINE_IMPORT,
-		TriggerCategory::ACTIVE_GENERAL,
-		[]() -> unique_ptr<ITrigger> {
-			return make_unique<TrgOnStageGimmick>(GimmickTriggerType::LINES_IMPORTED);
-		},
-		[](const ITrigger&) -> string {
-			return "줄 반입";
-		}
-	});
-
-	registerTriggerFactory({
 		"trg_block_stolen",
 		StageGimmick::THIEF,
 		TriggerCategory::THIEF_STOLEN,

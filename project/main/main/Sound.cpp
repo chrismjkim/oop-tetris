@@ -193,6 +193,7 @@ void Sound::updateRound(int stage, RoundSound state)
 {
     constexpr std::array tracks{
         MusicTrack::Village, MusicTrack::Plaza, MusicTrack::ClockTower, MusicTrack::Palace,
+        MusicTrack::Palace,
     };
     MusicTrack next = MusicTrack::Silent;
     if (state == RoundSound::Playing) {

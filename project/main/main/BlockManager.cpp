@@ -83,6 +83,7 @@ LineClearResult BlockManager::clearFullLinesWithResult(const std::function<void(
 				}
 				// 일반칸이면 
 				else {
+					result.removedThiefTargetCell |= cell->getIsThiefTargeted();
 					cell.reset();
 					fallDistance++;
 					continue;
@@ -235,16 +236,13 @@ bool BlockManager::holdBlock(bool allowGiantHold) {
 	return true;
 }
 
-bool BlockManager::dropBlock(SlamCrush* crush) {
-	if (crush) *crush = {};
-	const int landingRow = ghostBlock.getRow();
+bool BlockManager::dropBlock(vector<SlamCrush>* crushes) {
+	if (crushes) crushes->clear();
+	if (currentBlock.hasSlammed()) return true;
 	if (!canSlam()) {
-		return moveBlock(landingRow - currentBlock.getRow(), 0);
+		return moveBlock(ghostBlock.getRow() - currentBlock.getRow(), 0);
 	}
-	while (currentBlock.getRow() < landingRow) {
-		SlamCrush stepCrush;
-		if (!moveDown(&stepCrush)) return false;
-		if (crush && stepCrush.column >= 0) *crush = stepCrush;
+	while (moveDown(crushes) && !currentBlock.hasSlammed()) {
 	}
 	return true;
 }
@@ -271,34 +269,31 @@ bool BlockManager::canSlam() const {
 	return slamEnabled && currentBlock.isGiant() && !currentBlock.hasSlammed();
 }
 
-bool BlockManager::canDescendTo(int nextRow, std::optional<std::pair<int, int>>& crushedCell) const {
+bool BlockManager::canDescendTo(int nextRow, vector<std::pair<int, int>>* obstacles) const {
 	const auto& cells = currentBlock.getCells();
-	auto obstacle = crushedCell;
 	for (int i = 0; i < 4; ++i) {
 		for (int j = 0; j < 4; ++j) {
 			if (cells[i][j] == nullptr) continue;
 			const int row = nextRow + i;
 			const int col = currentBlock.getCol() + j;
 			if (canOccupyCell(row, col, currentBlock.getBlockid())) continue;
-			if (!isInside(row, col, 0, 0)) return false;
-			const auto position = std::make_pair(row, col);
-			if (obstacle == position) continue;
-			if (!canSlam() || obstacle.has_value()) return false;
-			obstacle = position;
+			if (!obstacles || !isInside(row, col, 0, 0)) return false;
+			obstacles->emplace_back(row, col);
 		}
 	}
-	crushedCell = obstacle;
 	return true;
 }
 
 void BlockManager::calculateGhostBlock() {
 	ghostBlock = currentBlock;
-	if (currentBlock.getBlockid() == 0) return;
+	if (currentBlock.getBlockid() == 0 || currentBlock.hasSlammed()) return;
 
-	std::optional<std::pair<int, int>> crushedCell;
+	vector<std::pair<int, int>> obstacles;
+	auto* crushableObstacles = canSlam() ? &obstacles : nullptr;
 	for (int nextRow = currentBlock.getRow() + 1; nextRow < ROW; ++nextRow) {
-		if (!canDescendTo(nextRow, crushedCell)) return;
+		if (!canDescendTo(nextRow, crushableObstacles)) return;
 		ghostBlock.setPos(nextRow, currentBlock.getCol());
+		if (!obstacles.empty()) return;
 	}
 }
 
@@ -314,18 +309,20 @@ const Block& BlockManager::getNextBlock() {
 	return pendingSpawn.getBlockid() != 0 ? pendingSpawn : sevenBag.top();
 }
 
-bool BlockManager::moveDown(SlamCrush* crush) {
-	if (crush) *crush = {};
+bool BlockManager::moveDown(vector<SlamCrush>* crushes) {
+	if (crushes) crushes->clear();
+	if (currentBlock.hasSlammed()) return false;
 	if (!canSlam()) return moveBlock(1, 0);
 
-	std::optional<std::pair<int, int>> crushedCell;
-	if (!canDescendTo(currentBlock.getRow() + 1, crushedCell)) return false;
-	if (crushedCell) {
-		const auto [row, col] = *crushedCell;
-		if (crush) *crush = {cellList[row][col]->getBlockId(), col};
+	vector<std::pair<int, int>> obstacles;
+	if (!canDescendTo(currentBlock.getRow() + 1, &obstacles)) return false;
+
+	if (crushes) crushes->reserve(obstacles.size());
+	for (const auto& [row, col] : obstacles) {
+		if (crushes) crushes->push_back({cellList[row][col]->getBlockId(), col});
 		setCell(row, col, nullptr);
-		currentBlock.markSlammed();
 	}
+	if (!obstacles.empty()) currentBlock.markSlammed();
 	return moveBlock(1, 0);
 }
 bool BlockManager::moveLeft() { return moveBlock(0, -1); }

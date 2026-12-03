@@ -23,8 +23,6 @@ enum class Events
 	ON_HOLD,              // 블록 홀드 성공 시
 	ON_BLOCK_DESTROYED,   // 줄 제거로 조각의 마지막 칸이 사라져 완전 파괴될 때
 	ON_THIEF_CANCELLED,   // 예고된 절도가 취소될 때
-	ON_SPAWN_FAILED,      // 블록 생성 위치가 기존 블록과 겹쳐 생성에 실패할 때
-	ON_LINES_IMPORTED,    // 2인 협동에서 상대 줄이 보드에 반입된 직후 (도둑 판정 전)
 	ON_HARD_DROP,        // 하드드롭으로 블록이 고정될 때
 	FRAME_INPUT,
 	START_ROUND,
@@ -74,12 +72,6 @@ struct AugmentEventData
 	int importedRowCount = 0;
 	bool canContinuePlay = true;
 	std::vector<int> importedRowIndices;
-
-	// 비상 압축 (거대 블록 생성 실패 복구)용
-	bool hasGiantReinforcedCell = false;
-	int giantReinforcedLocalRow = 0; // 0..7 범위 거대 블록 내 강화 칸 행
-	int giantReinforcedLocalCol = 0; // 0..7 범위 거대 블록 내 강화 칸 열
-	bool spawnRecovered = false;     // 비상 압축으로 생성 성공 시 true로 설정
 
 	int fillerColor = static_cast<int>(Colors::GRAY);
 };

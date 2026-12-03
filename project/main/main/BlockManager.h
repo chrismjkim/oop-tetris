@@ -6,7 +6,6 @@
 #include "Cell.h"
 #include <array>
 #include <functional>
-#include <optional>
 #include <utility>
 #include <vector>
 #include "Util.h"
@@ -16,6 +15,7 @@ using std::vector;
 struct LineClearResult {
 	int lines = 0;
 	int downgradedReinforcedCount = 0;
+	bool removedThiefTargetCell = false;
 };
 
 struct SlamCrush {
@@ -45,7 +45,7 @@ private:
 	bool moveBlock(int dr, int dc);
 	bool canOccupyCell(int row, int col, int ignoredBlockId = 0) const;
 	bool canSlam() const;
-	bool canDescendTo(int nextRow, std::optional<std::pair<int, int>>& crushedCell) const;
+	bool canDescendTo(int nextRow, vector<std::pair<int, int>>* obstacles = nullptr) const;
 	
 public:
 	BlockManager() = default;
@@ -65,12 +65,12 @@ public:
 	const array<array<CellPtr, COL>, ROW>& getCellList() const;
 	void setCell(int r, int c, const CellPtr& cell);
 	bool isInside(const int row, const int col, const int i, const int j) const;
-	bool moveDown(SlamCrush* crush = nullptr);
+	bool moveDown(vector<SlamCrush>* crushes = nullptr);
 	bool moveLeft();
 	bool moveRight();
 	bool rotateBlock();
 	bool holdBlock(bool allowGiantHold = false);
-	bool dropBlock(SlamCrush* crush = nullptr);
+	bool dropBlock(vector<SlamCrush>* crushes = nullptr);
 	void enableSlam() { slamEnabled = true; }
 	bool isSlamEnabled() const { return slamEnabled; }
 	bool isGameOver();

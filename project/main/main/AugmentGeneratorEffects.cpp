@@ -3,7 +3,6 @@
 #include "TrgOnBlockAction.h"
 #include "TrgOnStageGimmick.h"
 
-#include "EffectCompressGiantBlock.h"
 #include "EffectCoolant.h"
 #include "EffectDowngradeAdjacentReinforced.h"
 #include "EffectDowngradeRandomReinforced.h"
@@ -99,11 +98,6 @@ void AugmentGenerator::registerDefaultEffectPool() {
 		},
 		[](const ITrigger& trg) -> unique_ptr<IEffect> {
 			VoidFillScope scope = VoidFillScope::ALL_BOARD;
-			if (const auto* gimmickTrg = dynamic_cast<const TrgOnStageGimmick*>(&trg)) {
-				if (gimmickTrg->getType() == GimmickTriggerType::LINES_IMPORTED) {
-					scope = VoidFillScope::IMPORTED_ROWS;
-				}
-			}
 			return make_unique<EffectFillVoid>(scope, 1);
 		},
 		[](const IEffect& eff) -> string {
@@ -128,7 +122,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return make_unique<EffectIncreaseFillerCount>(1);
 		},
 		[](const IEffect&) -> string {
-			return "충전재 증량";
+			return "용접재 증량";
 		}
 	});
 
@@ -146,7 +140,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return make_unique<EffectSlowFallSpeed>(2, 0.8f);
 		},
 		[](const IEffect&) -> string {
-			return "낙하 감속";
+			return "공정 지연";
 		}
 	});
 
@@ -164,25 +158,7 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return make_unique<EffectDowngradeAdjacentReinforced>(2);
 		},
 		[](const IEffect&) -> string {
-			return "인접 강화 약화";
-		}
-	});
-
-	// 5. 거대 블록 압축 복구 (거대 블록 생성 실패 트리거 전용, 판당 1회)
-	registerEffectFactory({
-		"eff_compress_giant",
-		StageGimmick::GIANT_BLOCK,
-		true,
-		false,
-		false,
-		[](const TriggerFactory& tf, const ITrigger&) {
-			return tf.category == TriggerCategory::GIANT_SPAWN_FAIL;
-		},
-		[](const ITrigger&) -> unique_ptr<IEffect> {
-			return make_unique<EffectCompressGiantBlock>();
-		},
-		[](const IEffect&) -> string {
-			return "비상 압축";
+			return "인접 불순물 제거";
 		}
 	});
 
@@ -218,11 +194,9 @@ void AugmentGenerator::registerDefaultEffectPool() {
 			return make_unique<EffectModifyRate>(RateTarget::REINFORCE, 0.7f);
 		},
 		[](const IEffect&) -> string {
-			return "강화 확률 감소";
+			return "불순물 확률 감소";
 		}
 	});
-
-	// --- 기획서(game_design.html) 추가 증강 ---
 
 	// 8. 보너스 지급: 한 번에 2줄 이상 제거할 때마다 충전재 발동
 	registerEffectFactory({

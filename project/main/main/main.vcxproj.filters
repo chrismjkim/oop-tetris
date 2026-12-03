@@ -126,9 +126,6 @@
     <ClInclude Include="GameContext.h">
       <Filter>헤더 파일\Augments</Filter>
     </ClInclude>
-    <ClInclude Include="EffectCompressGiantBlock.h">
-      <Filter>헤더 파일\Augments\Effects</Filter>
-    </ClInclude>
     <ClInclude Include="EffectCoolant.h">
       <Filter>헤더 파일\Augments\Effects</Filter>
     </ClInclude>

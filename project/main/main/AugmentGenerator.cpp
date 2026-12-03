@@ -9,7 +9,6 @@
 #include "TrgOnMultiLineClear.h"
 #include "TrgOnStageGimmick.h"
 
-#include "EffectCompressGiantBlock.h"
 #include "EffectCoolant.h"
 #include "EffectDowngradeAdjacentReinforced.h"
 #include "EffectDowngradeRandomReinforced.h"

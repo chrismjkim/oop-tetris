@@ -47,10 +47,6 @@ struct GameContext
 	float thiefRateMultiplier = 1.0f;      // 도둑 출현률 변화
 	float reinforceRateMultiplier = 1.0f;  // 강화블럭 출현률 변화
 
-	// 거대 블록 생성 실패 압축 상태
-	bool emergencyCompressionUsed = false; // 
-	Block compressedSpawnBlock{};
-
 	// 현재 이벤트 페이로드
 	AugmentEventData event{};
 
@@ -92,8 +88,6 @@ struct GameContext
 		canStealGiantBlocks = false;
 		thiefRateMultiplier = 1.0f;
 		reinforceRateMultiplier = 1.0f;
-		emergencyCompressionUsed = false;
-		compressedSpawnBlock = Block{};
 		event = AugmentEventData{};
 	}
 };

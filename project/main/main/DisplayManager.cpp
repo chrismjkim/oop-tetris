@@ -116,35 +116,56 @@ void DisplayManager::resetab_xy() {
 }
 
 void DisplayManager::showLogo() {
+	const wstring indent(7, L' ');
 	const wstring logo[] = {
-	L"┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓",
-	L"┃  ◆◆◆   ◆◆◆   ◆◆◆    ◆◆     ◆   ◆◆◆           ┃",
-	L"┃   ◆    ◆      ◆     ◆ ◆    ◆   ◆             ┃",
-	L"┃   ◆    ◆◆◆    ◆     ◆◆     ◆     ◆           ┃",
-	L"┃   ◆    ◆      ◆     ◆ ◆    ◆      ◆          ┃",
-	L"┃   ◆    ◆◆◆    ◆     ◆  ◆   ◆   ◆◆◆           ┃",
-	L"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+		indent + L"##########  ##########  ##########  ########    ##########  ########       ####     ########  \r\n" +
+		indent + L"##########  ##########  ##########  #########   ##########  #########     ######    ######### \r\n" +
+		indent + L"   ####     ###            ####     ###    ###  ###         ###    ###   ###  ###   ###    ###",
+		indent + L"   ####     ###            ####     ###    ###  ###         ###    ###  ###    ###  ###    ###\r\n" +
+		indent + L"   ####     ########       ####     #########   ########    #########   ##########  ######### \r\n" +
+		indent + L"   ####     ########       ####     ######      ########    ###    ###  ##########  ######    ",
+		indent + L"   ####     ###            ####     ### ###     ###         ###    ###  ###    ###  ### ###   \r\n" +
+		indent + L"   ####     ###            ####     ###  ###    ###         #########   ###    ###  ###  ###  \r\n" +
+		indent + L"   ####     ##########     ####     ###   ###   ##########  ########    ###    ###  ###   ### "
 	};
-
-	for (int i = 0; i < 7; i++) {
-		gotoxy(13, 3 + i);
-		writeConsoleText(logo[i] + L"\r\n");
-		Sleep(100);
-	}
-	gotoxy(28, 20);
-	writeConsoleText(L"Please Press Any Key.\r\n");
-
-	while (true) {
-		if (_kbhit())
-			break;
-		Sleep(30);
-
+	const wstring blankLine(108, L' ');
+	writeConsoleText(L"\x1b[0;48;2;0;0;0m");
+	for (int row = 0; row < 30; ++row) {
+		gotoxy(0, row);
+		writeConsoleText(blankLine);
 	}
 
-	_getch();
+	setTextColor(Colors::REBAR_HIGHLIGHT);
+	gotoxy(0, 8);
+	writeConsoleText(logo[0]);
+	setTextColor(Colors::REBAR_RED);
+	gotoxy(0, 11);
+	writeConsoleText(logo[1]);
+	setTextColor(Colors::REBAR_SHADOW);
+	gotoxy(0, 14);
+	writeConsoleText(logo[2]);
+
+	const wstring horizontal(100, L'━');
+	gotoxy(3, 5);
+	writeConsoleText(L"┏" + horizontal + L"┓");
+	for (int row = 6; row < 19; ++row) {
+		gotoxy(3, row);
+		writeConsoleText(L"┃");
+		gotoxy(104, row);
+		writeConsoleText(L"┃");
+	}
+	gotoxy(3, 19);
+	writeConsoleText(L"┗" + horizontal + L"┛");
+
+	setTextColor(Colors::WHITE);
+	gotoxy(43, 23);
+	writeConsoleText(L"Press any key to start");
+
+	while (!_kbhit()) Sleep(30);
+	const int key = _getch();
+	if (key == 0 || key == 224) (void)_getch();
+	writeConsoleText(L"\x1b[0m");
 	system("cls");
-
-
 }
 
 void DisplayManager::showOpeningCutScene() {
@@ -444,7 +465,7 @@ void DisplayManager::showEndingScreen(bool victory, int score, int lines, int an
 void DisplayManager::showControls() {
 	setTextColor(Colors::GRAY);
 	gotoxy(ab_x - previewWidth, ab_y + ROW + 1);
-	writeConsoleText(L"Arrows: move/rotate/drop  SPACE: hard drop  C: hold  ESC: quit");
+	writeConsoleText(L"Arrows: move/rotate/drop  SPACE: hard drop  C: hold  S: Skip Stage  ESC: quit");
 }
 
 int DisplayManager::showKeys(int maxLevel) {
@@ -459,18 +480,19 @@ int DisplayManager::showKeys(int maxLevel) {
 		L"┃ LEFT : Move Left           ┃",
 		L"┃ RIGHT: Move Right          ┃",
 		L"┃ C    : Hold Block          ┃",
+		L"┃ S    : Skip Stage          ┃",
 		L"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
 	};
 
-	int row = 7;
+	int row = 11;
 	for (const auto& line : ip) {
-		gotoxy(10, row++);
-		writeConsoleText(line + L"\r\n");
+		gotoxy(39, row++);
+		writeConsoleText(line);
 		Sleep(10);
 	}
 	while (in < 1 || in > maxLevel) {
-		gotoxy(10, 3);
-		writeConsoleText(L"Select Start level[1-" + to_wstring(maxLevel) + L"]:       \b\b\b\b\b\b\b");
+		gotoxy(41, 9);
+		writeConsoleText(L"Select Start level[1-" + to_wstring(maxLevel) + L"]:        \b\b\b\b\b\b\b");
 		cin >> in;
 	}
 	system("cls");

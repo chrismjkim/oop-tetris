@@ -105,7 +105,7 @@ private:
 	void showNextAndBoard();
 	void consumeFallSpeedForNewPiece();
 	void publishBlockPlacement(const GameEventData& data);
-	void publishSlamCrush(const SlamCrush& crush);
+	void publishSlamCrushes(const vector<SlamCrush>& crushes);
 	void advanceStage(const GameEventData& data);
 	void dispatchDestroyedBlocks(const GameEventData& clear);
 
