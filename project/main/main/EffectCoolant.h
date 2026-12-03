@@ -12,7 +12,7 @@ private:
 	float speedMultiplier;
 
 public:
-	explicit EffectCoolant(float speedMultiplier = 0.7f)
+	explicit EffectCoolant(float speedMultiplier = 0.5f)
 		: speedMultiplier((std::clamp)(speedMultiplier, 0.1f, 1.0f)) {}
 
 	bool execute(GameContext& ctx) override {

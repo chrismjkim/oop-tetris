@@ -211,7 +211,8 @@ void GameManager::resolveThief() {
 		if (data.blockId != 0) em.Publish(Events::ON_BLOCK_STOLEN, data);
 		return;
 	}
-	data.blockId = thief.tryTargetBlock(sm.getCurrentStageData().getThiefRate(), bm);
+	const float thiefRate = sm.getCurrentStageData().getThiefRate() * ctx.thiefRateMultiplier;
+	data.blockId = thief.tryTargetBlock(thiefRate, bm);
 	if (data.blockId != 0) em.Publish(Events::ON_THIEF_WARNING, data);
 }
 
@@ -221,7 +222,7 @@ void GameManager::init() {
 	sm.setLine(0);
 	dm.resetab_xy();
 	sm.setCurrentStage(0);
-	int step = 10;
+	int step = 20;
 	sm.addNewStage(Stage("마을", StageArt[0], StageGimmickSet::village(), 1, 1 * step));
 	sm.addNewStage(Stage("광장", StageArt[1], StageGimmickSet::plaza(), 2, 2 * step, 0.05f));
 	sm.addNewStage(Stage("시계탑", StageArt[2], StageGimmickSet::clocktower(), 3, 3 * step, 0.10f, 0.10f));
