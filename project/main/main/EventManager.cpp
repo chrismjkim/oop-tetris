@@ -59,10 +59,6 @@ bool EventManager::DispatchNext() {
 	return true;
 }
 
-bool EventManager::HasPendingEvents() const {
-	return !pending.empty() || !children.empty();
-}
-
 void EventManager::ClearPendingEvents() {
 	pending.clear();
 	children.clear();

@@ -25,16 +25,18 @@ private:
 		}
 	}
 
-	static float& selectField(GameContext& ctx, RateTarget t) {
-		return t == RateTarget::THIEF_SPAWN ? ctx.thiefRateMultiplier : ctx.reinforceRateMultiplier;
-	}
-
 public:
 	EffectModifyRate(RateTarget target, float multiplier)
 		: target(target), multiplier(multiplier) {}
 
 	bool execute(GameContext& ctx) override {
-		selectField(ctx, target) *= multiplier;
+		if (target == RateTarget::REINFORCE) {
+			ctx.reinforceRateMultiplier *= multiplier;
+			ctx.bm.getSevenBag().setReinforceRate(ctx.getEffectiveReinforceRate());
+		}
+		else {
+			ctx.thiefRateMultiplier *= multiplier;
+		}
 		return true;
 	}
 

@@ -26,11 +26,6 @@ static void writeConsoleText(const wstring& text) {
 }
 
 #pragma region 색상 관련
-static constexpr Colors blockColors[] = {
-	Colors::DARK_BLUE, Colors::DARK_GREEN, Colors::DARK_SKY_BLUE,
-	Colors::DARK_RED, Colors::DARK_VOILET, Colors::DARK_YELLOW,
-};
-
 static wstring rgbToWstring(int color) {
 	// int를 rgb string으로 변환
 	const int red = (color >> 16) & 0xFF;
@@ -497,44 +492,6 @@ int DisplayManager::showKeys(int maxLevel) {
 	}
 	system("cls");
 	return in;
-}
-
-void DisplayManager::showGameStat(const int level, const int score, const int lines) {
-	showHUD(level, score, lines);
-}
-
-
-
-void DisplayManager::showNextBlockContainer(BlockType type, int level) {
-	int i, j;
-	const Colors color = blockColors[(static_cast<unsigned>(level) + 1) % 6];
-	for (i = 1;i < 7;i++)
-	{
-		gotoxy(33, i);
-		for (j = 0;j < 6;j++)
-		{
-			if (i == 1 || i == 6 || j == 0 || j == 5)
-			{
-				drawCell(color);
-			}
-			else {
-				writeConsoleText(L"  ");
-			}
-
-		}
-	}
-}
-
-void DisplayManager::eraseBlock(Block& block) {
-	int r = block.getRow();
-	int c = block.getCol();	
-	for (int i = 0; i < 4; i++) {
-		for (int j = 0; j < 4; j++) {
-			if (i + r >= 0 && i + r < Util::MAXBOARDROW && j + c < Util::MAXBOARDCOL) {
-				gotoxyFromRC(r + i, c + j);
-			}
-		}
-	}
 }
 
 void DisplayManager::showBlock(Block& block) {

@@ -27,7 +27,6 @@ private:
 	int artTick = 0;
 	int artFrame = 0;
 	bool running = true;
-	bool acquisitionEffectApplied = false; // addDebugAugment의 동기 반환값
 	std::size_t selectedAugmentIndex = 0;
 	bool gameOver = false;
 	bool gameCleared = false;
@@ -114,10 +113,5 @@ public:
 	GameManager();
 	void run();
 	void init();
-
-	// 디버깅용 증강 추가 및 상태 접근
-	bool addDebugAugment(Augment aug);
-	AugmentManager& getAugmentManager() { return am; }
-	GameContext& getGameContext() { return ctx; }
 };
 

@@ -28,6 +28,5 @@ public:
 	void ClearRoundSubscriptions();
 	void Publish(Events type, GameEventData data = {});
 	bool DispatchNext();
-	bool HasPendingEvents() const;
 	void ClearPendingEvents();
 };

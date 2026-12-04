@@ -97,18 +97,6 @@ void GameManager::dispatchDestroyedBlocks(const GameEventData& clear) {
 	}
 }
 
-bool GameManager::addDebugAugment(Augment aug) {
-	const auto added = am.storeAugment(move(aug), ctx);
-	if (!added) return false;
-	GameEventData data(ctx.event);
-	acquisitionEffectApplied = false;
-	data.augmentIndex = *added;
-	data.turnId = turnId;
-	em.Publish(Events::ON_ACQUIRE, data);
-	handleEvents();
-	return acquisitionEffectApplied;
-}
-
 enum class gameMode {
 	// SOLO
 	// DUO

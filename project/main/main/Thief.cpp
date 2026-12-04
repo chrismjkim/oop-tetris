@@ -37,7 +37,6 @@ int Thief::stealTargetBlock(BlockManager& board, TheftCancellation* lineClearCan
     const bool cancelledByLineClear = targetCellCleared;
     targetBlockId = 0;
     targetCellCount = 0;
-    resolveTurnId = 0;
     targetCellCleared = false;
 
     if (expectedCellCount <= 0 || targetCells.size() != static_cast<size_t>(expectedCellCount)) {

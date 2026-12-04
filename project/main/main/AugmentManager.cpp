@@ -51,7 +51,6 @@ void AugmentManager::handleTriggerEvent(size_t index, Events type, const GameEve
 	if (currentAug[index].checkTrigger(type, ctx)) {
 		GameEventData effect = data;
 		effect.augmentIndex = index;
-		effect.augmentSource = type;
 		events.Publish(Events::APPLY_AUGMENT, move(effect));
 	}
 }

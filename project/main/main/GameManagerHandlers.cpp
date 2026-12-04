@@ -37,7 +37,7 @@ void GameManager::handleStartRound() {
 
 	sm.setCurrentStage(dm.showKeys(5) - 1);
 	const Stage stage = sm.getCurrentStageData();
-	bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
+	bm.getSevenBag().setReinforceRate(ctx.getEffectiveReinforceRate());
 	bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 	dm.showLayout(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
 	showHUD();
@@ -335,7 +335,7 @@ void GameManager::advanceStage(const GameEventData& data) {
 	else {
 		sm.setCurrentStage(sm.getCurrentStage() + 1);
 		const Stage stage = sm.getCurrentStageData();
-		bm.getSevenBag().setReinforceRate(stage.getReinforceRate());
+		bm.getSevenBag().setReinforceRate(ctx.getEffectiveReinforceRate());
 		bm.getSevenBag().setGiantEnabled(stage.getGimmicks().has(StageGimmick::GIANT_BLOCK));
 		showHUD();
 		dm.updateStageArt(sm.getCurrentStage() + 1, artFrame, getRevealedArtRows());
@@ -346,8 +346,7 @@ void GameManager::advanceStage(const GameEventData& data) {
 
 void GameManager::handleApplyAugment(const GameEventData& data) {
 	ctx.event = data;
-	const bool applied = am.applyEffect(data.augmentIndex, ctx);
-	if (data.augmentSource == Events::ON_ACQUIRE) acquisitionEffectApplied = applied;
+	am.applyEffect(data.augmentIndex, ctx);
 }
 
 void GameManager::handleAugmentSelection(Inputs input) {

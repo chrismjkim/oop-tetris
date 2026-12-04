@@ -49,11 +49,8 @@ public:
 	void showStageClearHalo(int clearedStage, bool isFinalStage);
 	void showEndingScreen(bool victory, int score, int lines, int animFrame, bool clearFirst);
 	void showControls();
-	void showGameStat(const int level, const int score, const int lines);
 	void setTextColor(Colors color);
 	void resetab_xy();
-	void showNextBlockContainer(BlockType type, int level);
-	void eraseBlock(Block& block);
 	void showCells(const array<array<CellPtr, Util::MAXBOARDCOL>, Util::MAXBOARDROW>& cellList);
 	void drawCell(int color);
 	void drawCell(Colors color);

@@ -37,7 +37,7 @@ public:
 
 		Block encore(ctx.event.blockType, nextEncoreBlockId(), false);
 
-		const float reinforceRate = ctx.sm.getCurrentStageData().getReinforceRate() * ctx.reinforceRateMultiplier;
+		const float reinforceRate = ctx.getEffectiveReinforceRate();
 		if (reinforceRate > 0.0f && rand() / (RAND_MAX + 1.0) < reinforceRate) {
 			std::array<Cell*, 16> occupied{};
 			int occupiedCount = 0;

@@ -60,6 +60,10 @@ struct GameContext
 		dirtyVoidColumns.fill(true);
 	}
 
+	float getEffectiveReinforceRate() const {
+		return sm.getCurrentStageData().getReinforceRate() * reinforceRateMultiplier;
+	}
+
 	void setTemporaryFallSpeed(FallSpeedSource source, int pieces, float multiplier) {
 		temporaryFallSpeeds[static_cast<std::size_t>(source)] = {pieces, multiplier};
 	}
